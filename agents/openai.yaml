@@ -1,4 +1,4 @@
 interface:
-  display_name: "CutDirector · 口播剪辑"
-  short_description: "把原始口播剪干净，再配上字幕"
-  default_prompt: "使用 $cut-director 把这条口播剪干净并配上字幕：<视频路径>"
+  display_name: "CutDirector · AI 剪辑与特效"
+  short_description: "从口播清剪、字幕到录屏精剪和特效设计，把满意的镜头沉淀为可复用配方"
+  default_prompt: "用 $cut-director 剪这段素材，按内容安排节奏、字幕和必要的特效，并标出值得复看的时间点。"

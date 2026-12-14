@@ -9,4 +9,8 @@ CutDirector content, retain:
   CutDirector by Fangx-AI
   https://github.com/Fangx-AI/cut-director
 
+The original demonstration materials in examples/ (screen.mp4, result.mp4,
+score.mp3 and director.json) are licensed under CC BY-SA 4.0. These are a
+simulated interface, an animated illustration and a synthesized score.
+
 See LICENSE for the complete boundary.
