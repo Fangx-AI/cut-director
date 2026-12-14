@@ -9,6 +9,7 @@ highlights.json: {"3": "200 块", "17": "上下文"}  (1-based screen number -> 
 words.json (karaoke only): [[["你好", 0.04, 0.40], ["世界", 0.40, 0.90]], ...]  one list per screen, output-time seconds
 """
 import argparse, json, re, sys
+from pathlib import Path
 
 def bgr(hex_rgb, alpha=0):
     """'#FFD400' -> '&H00D400FF'-style ASS colour (alpha 0 = opaque)."""
@@ -34,19 +35,41 @@ STYLES = {
                       karaoke=True),
 }
 
+TIME = r'(\d+):([0-5]\d):([0-5]\d)[,.](\d{1,3})'
+TIMING = re.compile(rf'{TIME}\s*-->\s*{TIME}(?:\s+.*)?')
+
+
+def seconds(parts):
+    hours, minutes, secs, fraction = parts
+    whole = int(hours) * 3600 + int(minutes) * 60 + int(secs)
+    return (whole * 1000 + int(fraction.ljust(3, '0'))) / 1000
+
+
 def parse_srt(text):
+    text = text.lstrip('\ufeff').replace('\r\n', '\n').replace('\r', '\n').strip()
+    if not text:
+        raise ValueError('SRT 文件为空')
     out = []
-    for block in re.split(r'\n\s*\n', text.replace('\r', '').strip()):
+    for index, block in enumerate(re.split(r'\n\s*\n', text), 1):
         lines = block.split('\n')
-        m = next((re.match(r'(\d+):(\d+):(\d+)[,.](\d+)\s*-->\s*(\d+):(\d+):(\d+)[,.](\d+)', l) for l in lines if '-->' in l), None)
-        if not m:
-            continue
-        g = [int(x) for x in m.groups()]
-        s = g[0] * 3600 + g[1] * 60 + g[2] + g[3] / 1000
-        e = g[4] * 3600 + g[5] * 60 + g[6] + g[7] / 1000
-        body = ' '.join(l for l in lines[lines.index(next(l for l in lines if '-->' in l)) + 1:] if l.strip())
-        out.append((round(s, 3), round(e, 3), body))
+        if lines[0].strip().isdigit():
+            lines.pop(0)
+        timing = lines.pop(0).strip() if lines else ''
+        match = TIMING.fullmatch(timing)
+        if not match:
+            raise ValueError(f'第 {index} 块时间码无效：{timing}')
+        start = seconds(match.groups()[:4])
+        end = seconds(match.groups()[4:])
+        if end <= start or ts(start) == ts(end):
+            raise ValueError(f'第 {index} 块时长无效，请核对起止时间：{timing}')
+        if any(TIMING.fullmatch(line.strip()) for line in lines):
+            raise ValueError(f'第 {index} 块含多组时间码，请用空行分隔字幕')
+        body = ' '.join(line for line in lines if line.strip())
+        if not body:
+            raise ValueError(f'第 {index} 块缺少字幕文字：{timing}')
+        out.append((start, end, body))
     return out
+
 
 def ts(t):
     cs = int(round(t * 100))
@@ -147,10 +170,22 @@ def main(argv=None):
     if a.bottom > .82:
         p.error('--bottom 超过 0.82 会进平台按钮区')
     w, h = (int(v) for v in a.size.lower().split('x'))
-    load = lambda f: json.load(open(f, encoding='utf-8')) if f else None
-    ass, warnings, used = build(parse_srt(open(a.srt, encoding='utf-8-sig').read()), a.style, w, h, a.font, a.bottom,
-                                load(a.highlights), load(a.words))
-    open(a.out, 'w', encoding='utf-8-sig').write(ass)
+    def load(file):
+        return json.loads(Path(file).read_text(encoding="utf-8-sig")) if file else None
+
+    try:
+        screens = parse_srt(Path(a.srt).read_text(encoding="utf-8-sig"))
+        ass, warnings, used = build(screens, a.style, w, h, a.font, a.bottom,
+                                    load(a.highlights), load(a.words))
+        count = sum(line.startswith('Dialogue: 1,') for line in ass.splitlines())
+        if count != len(screens):
+            p.error('主字幕条数与输入不符，未写出文件')
+        with open(a.out, 'x', encoding='utf-8-sig') as stream:
+            stream.write(ass)
+    except FileExistsError:
+        p.error('输出文件已存在，请使用新文件名')
+    except (OSError, ValueError) as exc:
+        p.error(str(exc))
     for msg in warnings:
         print(msg, file=sys.stderr)
     print('wrote %s (%s, %d highlighted)' % (a.out, a.style, used))

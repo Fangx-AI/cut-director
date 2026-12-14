@@ -61,3 +61,7 @@ python scripts/subtitle_styles.py 成片.srt -o 字幕.ass --style highlight --s
 ## 参考
 
 样式的种类参考了开源字幕工具的常见做法，例如 [ai-video-captions](https://github.com/nicolaigaina/ai-video-captions)（Karaoke、Hormozi 等预设）和 [PupCaps](https://github.com/hosuaby/PupCaps)（关键词高亮）。代码和参数是 CutDirector 自己写的，并用真实口播实测过。
+
+## 导出前检查
+
+输出路径必须是新文件。发现时间码损坏、时长无法用 ASS 厘秒表示、空字幕或字幕块之间缺空行时，先按报错中的块编号修正 SRT，再运行脚本。每块检查一条主字幕，阴影层不重复计数。
