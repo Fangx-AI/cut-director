@@ -8,7 +8,7 @@
 highlights.json: {"3": "200 块", "17": "上下文"}  (1-based screen number -> exact substring)
 words.json (karaoke only): [[["你好", 0.04, 0.40], ["世界", 0.40, 0.90]], ...]  one list per screen, output-time seconds
 """
-import argparse, json, re, sys
+import argparse, json, math, re, sys
 from pathlib import Path
 
 def bgr(hex_rgb, alpha=0):
@@ -95,6 +95,8 @@ def build(screens, style='standard', width=1080, height=1920, font='Noto Sans SC
     highlights = {int(k): v for k, v in (highlights or {}).items()}
     if st.get('karaoke') and not words:
         raise SystemExit('karaoke 需要 --words（逐字时间），没有就换别的样式，不要平均分配假装逐字')
+    if st.get('karaoke') and (not isinstance(words, list) or len(words) != len(screens)):
+        raise SystemExit('逐字时间屏数与字幕不一致')
     edge_a = st.get('edge_alpha', 0)
     styles = ['Style: Main,%s,%d,%s,%s,%s,%s,%d,0,0,0,100,100,%d,0,%d,%s,%s,2,%d,%d,%d,1' % (
         font, fs, bgr(st['text']), bgr(st.get('before', st['text'])), bgr(st['edge'], edge_a), bgr('#000000', 0x80),
@@ -115,16 +117,32 @@ def build(screens, style='standard', width=1080, height=1920, font='Noto Sans SC
             tag, soft_tag = r'\pos(%d,%d)' % (x, y), r'\pos(%d,%d)' % (x, y + round(fs * .07))
         if st.get('karaoke'):
             screen = words[i - 1] if i <= len(words) else []
-            if ''.join(w for w, _, _ in screen) != text:
-                raise SystemExit('第 %d 屏的逐字时间和 SRT 文字对不上，先改 --words 再做卡拉OK' % i)
-            # Emit each gap as a silent \k so highlights follow the absolute word times.
-            body, cursor = '', s
-            for w, ws, we in screen:
-                gap = round((ws - cursor) * 100)
-                if gap > 0:
+            if not isinstance(screen, list) or not screen:
+                raise SystemExit(f'第 {i} 屏缺少逐字时间')
+            # Quantize absolute boundaries once, avoiding accumulated rounding drift.
+            body, cursor, letters = '', s, []
+            for position, entry in enumerate(screen, 1):
+                label = f'第 {i} 屏第 {position} 个词'
+                if not isinstance(entry, (list, tuple)) or len(entry) != 3:
+                    raise SystemExit(f'{label} 需要文字、开始时间和结束时间')
+                w, ws, we = entry
+                if not isinstance(w, str) or not w:
+                    raise SystemExit(f'{label} 缺少文字')
+                if not all(type(t) in (float, int) and math.isfinite(t) for t in (ws, we)):
+                    raise SystemExit(f'{label} 时间必须是有限数字')
+                if not cursor <= ws < we <= e:
+                    raise SystemExit(f'{label} 时间倒序、重叠或超出字幕范围：{ws} 到 {we}')
+                start_cs, end_cs = round(ws * 100), round(we * 100)
+                gap = start_cs - round(cursor * 100)
+                if end_cs <= start_cs:
+                    raise SystemExit(f'{label} 时长不足 ASS 时间精度')
+                if gap:
                     body += r'{\k%d}' % gap
-                body += r'{\kf%d}%s' % (max(1, round((we - ws) * 100)), esc(w))
-                cursor = max(cursor, we)
+                body += r'{\kf%d}%s' % (end_cs - start_cs, esc(w))
+                letters.append(w)
+                cursor = we
+            if ''.join(letters) != text:
+                raise SystemExit('第 %d 屏的逐字时间和 SRT 文字对不上，先改 --words 再做卡拉OK' % i)
             plain = esc(text)
         else:
             w = highlights.get(i) if st['hl'] else None

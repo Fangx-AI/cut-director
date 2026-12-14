@@ -59,6 +59,16 @@ class SubtitleStylesTest(unittest.TestCase):
         self.assertIn(r'{\c&H0000D4FF\fscx115\fscy115}200 块', ass)
         self.assertTrue(any('不存在' in w for w in warnings))
 
+    def test_karaoke_checks_each_word_within_screen(self):
+        for start, end in [(3, 3.2), (.9, 1.4), (1.8, 1.4), (1.2, 1.2), (1, 1.001),
+                           (1, float('inf')), (float('nan'), 2), (True, 2), ('1', 2)]:
+            with self.subTest(start=start, end=end), self.assertRaisesRegex(SystemExit, '第 1 屏第 1 个词'):
+                build([(1, 2, '你好')], 'karaoke', words=[[['你好', start, end]]])
+        with self.assertRaisesRegex(SystemExit, '第 2 个词'):
+            build([(1, 2, '你好')], 'karaoke', words=[[['你', 1, 1.6], ['好', 1.5, 2]]])
+        ass, _, _ = build([(1, 2, '你好')], 'karaoke', words=[[['你', 1, 1.506], ['好', 1.506, 2]]])
+        self.assertIn(r'{\kf51}你{\kf49}好', ass)
+
     def test_karaoke_needs_real_word_times(self):
         with self.assertRaises(SystemExit):
             build(parse_srt(SRT), 'karaoke')
