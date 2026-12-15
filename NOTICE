@@ -2,11 +2,17 @@ CutDirector
 Copyright (c) 2026 Fangx-AI and CutDirector contributors.
 https://github.com/Fangx-AI/cut-director
 
-Software is licensed under AGPL-3.0-or-later. SKILL.md, README.md and
+Software is licensed under AGPL-3.0-or-later. SKILL.md, both READMEs and
 references/** are licensed under CC BY-SA 4.0. When redistributing or adapting
 CutDirector content, retain:
 
   CutDirector by Fangx-AI
   https://github.com/Fangx-AI/cut-director
+
+The original demonstration materials in examples/ (screen.mp4, result.mp4,
+score.mp3, director.json and preview.mp4) and the accompanying documentation
+previews in assets/ (edit-demo.gif, edit-demo-en.gif, placement.jpg and
+cover-demo.jpg) are licensed under CC BY-SA 4.0. The source materials are
+a simulated interface, an animated illustration and a synthesized score.
 
 See LICENSE for the complete boundary.

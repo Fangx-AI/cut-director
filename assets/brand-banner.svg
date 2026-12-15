@@ -1,11 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="200" viewBox="0 0 1280 200" role="img" aria-labelledby="title desc">
-  <title id="title">CutDirector</title>
-  <desc id="desc">Cut the noise. Keep the voice. A talking-head editing skill by Fangx-AI.</desc>
-  <rect width="1280" height="200" rx="18" fill="#101419"/>
-  <path d="M44 42h28M44 42v28M1236 158h-28M1236 158v-28" stroke="#cbf66f" stroke-width="3" fill="none"/>
-  <text x="85" y="107" fill="#f5f3ec" font-family="Arial,Helvetica,sans-serif" font-size="56" font-weight="800" letter-spacing="-2">CUT<tspan fill="#cbf66f">DIRECTOR</tspan></text>
-  <text x="87" y="141" fill="#9da8b5" font-family="Arial,Helvetica,sans-serif" font-size="14" letter-spacing="3">A SKILL BY FANGX-AI</text>
-  <path d="M668 100h56l14-28 17 56 18-83 20 111 18-72 16 32 15-16h57" stroke="#cbf66f" stroke-width="3" fill="none" stroke-linejoin="round"/>
-  <text x="940" y="88" fill="#f5f3ec" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="600">Cut the noise.</text>
-  <text x="940" y="123" fill="#9da8b5" font-family="Arial,Helvetica,sans-serif" font-size="22">Keep the voice.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="174" viewBox="0 0 1120 174" role="img" aria-labelledby="t d">
+  <title id="t">CutDirector by Fangx-AI</title>
+  <desc id="d">An editing timeline with a picture-in-picture clip, caption blocks, an audio waveform and a playhead at 4.60 seconds.</desc>
+  <defs>
+    <pattern id="ticks" width="54" height="11" patternUnits="userSpaceOnUse">
+      <path d="M1 0v10m13-10v5m13-5v5m13-5v5" stroke="#737f89" stroke-width="1.3"/>
+    </pattern>
+    <path id="wave" d="M0 0v4M5-3v10M10-6v16M15-3v9M20-8v18M25-6v14M30-1v6M35-3v10M40 1v3M45-6v14M50-9v20M55-3v11M60-5v14M65-2v8M70-3v10M75 1v3M80-5v14M85-2v8M90-7v16M95-9v20M100-4v13M105-2v9" stroke="#b8e472" stroke-width="2.7" stroke-linecap="round"/>
+  </defs>
+  <rect width="1120" height="174" rx="16" fill="#10151a"/>
+  <g font-family="Arial,Helvetica,sans-serif">
+    <g fill="#cbf66f" transform="translate(44 53)"><rect y="10" width="9" height="25" rx="2"/><rect x="15" y="5" width="9" height="35" rx="2"/><rect x="30" width="9" height="45" rx="2"/></g>
+    <text x="100" y="95" font-size="59" font-weight="bold" letter-spacing="-2.5" fill="#f8f8f4">Cut<tspan fill="#cbf66f">Director</tspan></text>
+    <text x="47" y="131" fill="#c0c8ce" font-size="13" font-weight="bold" letter-spacing="3">VIDEO EDITING SKILL  /  FANGX-AI</text>
+    <g transform="translate(540 0)">
+      <rect y="23" width="540" height="10" fill="url(#ticks)"/>
+      <path d="M0 38H540M0 80H540M0 112H540M0 150H540" stroke="#273039"/>
+      <g fill="#36424d"><rect y="44" width="156" height="30" rx="5"/><rect x="161" y="44" width="132" height="30" rx="5"/><rect x="408" y="44" width="132" height="30" rx="5"/></g>
+      <rect x="298" y="44" width="105" height="30" fill="#cbf66f" rx="5"/>
+      <g font-size="12" fill="#f0f4f4" font-weight="700" letter-spacing="1.4"><text x="16" y="63">FOCUS</text><text x="178" y="63">PUNCH</text><text x="314" y="63" fill="#11161b">INSET</text><text x="425" y="63">FULL</text></g>
+      <path d="M5 96h65m22 0h54m21 0h97m39 0h91m21 0h48m20 0h52" stroke-width="15" stroke="#889eb7" stroke-linecap="round"/>
+      <g transform="translate(2 129)"><use href="#wave"/><use href="#wave" x="108"/><use href="#wave" x="216"/><use href="#wave" x="324"/><use href="#wave" x="432"/></g>
+      <path d="M347 34h-7l7 7 7-7zM347 34V155" fill="#ff956e" stroke="#ff956e" stroke-width="2"/>
+      <rect x="299" y="8" width="96" height="23" rx="4" fill="#ff956e"/>
+      <text x="347" y="24" text-anchor="middle" font-family="monospace" font-size="14" font-weight="bold" fill="#17191b">00:04.60</text>
+    </g>
+  </g>
 </svg>
