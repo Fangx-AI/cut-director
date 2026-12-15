@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CutDirector · 封面大字</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f1ea;color:#24231f;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1160px;margin:auto;padding:28px 24px}header,footer,.pair,details div{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header{margin-bottom:20px}h1{font:800 26px 'Noto Serif SC',serif;margin:0 auto 0 0}label,summary,small{font-size:14px}
+select,button,input{font:inherit;border-radius:6px;border:1px solid #d2cbbf;padding:8px;background:white;color:inherit;max-width:100%}
+input[type=file]{width:200px}button,select,summary{cursor:pointer}button{padding:8px 18px}
+.pair{align-items:stretch;flex-wrap:nowrap}.pair section{flex:1;min-width:0;border:2px solid transparent;border-radius:12px;text-align:center;padding:11px;background:#fffcf6}
+.pair section.selected{border-color:#977133}.pair input{width:100%;text-align:center;display:block;margin:5px auto;max-width:360px}
+canvas{display:block;max-width:100%;height:auto;max-height:49vh;margin:10px auto;cursor:pointer;background:#24211e}
+[aria-pressed=true],#save{background:#26231f;color:#fff}details{margin:14px 0}details label{flex:1}details input{width:100%;display:block;accent-color:#936f32}
+#status{margin-right:auto}small{color:#676153}footer{margin-top:12px}
+@media(max-width:680px){main{padding:12px}.pair{gap:5px}.pair section{padding:5px}.pair input{padding:5px;font-size:14px}button{padding:6px 9px}h1{width:100%}header{gap:8px}details label{min-width:100px}}
+</style>
+<main>
+<header><h1>CutDirector · 封面大字</h1><select id="choice" aria-label="视频"></select>
+<label>原帧 <input id="upload" type="file" accept="image/*"></label>
+<select id="ratio" aria-label="导出尺寸"><option value="1440">主页 3∶4</option><option value="1920">全屏 9∶16</option></select></header>
+<div class="pair"></div>
+<details><summary>调整两张图的共同样式</summary><div>
+<label>左右<input id="left" type="range" min="0" max="100"></label>
+<label>上下<input id="top" type="range" min="0" max="100"></label>
+<label>放大<input id="zoom" type="range" min="100" max="240"></label>
+<label>压暗<input id="dim" type="range" min="0" max="80"></label>
+<label>三金署名<input id="sig" maxlength="8" placeholder="可选"></label>
+</div></details>
+<small>两稿共用一张底图。先读第一眼能抓住的词，再看下一行是否值得点开。照片只在本机处理，关闭前请保存改稿。</small>
+<footer><span id="status" role="status"></span><button id="project">保存可编辑副本</button><button id="save" disabled>导出选中稿</button></footer>
+</main>
+<script id="presets" type="application/json">[]</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), font='"Noto Serif SC","STSong",SimSun,serif';
+const data=JSON.parse($('presets').textContent);
+if(!data.length)data.push({name:'新封面',image:'',lines:[['',''],['','']]});
+const source=document.documentElement.outerHTML;
+let photo=null,index=0,seq=0;
+const keys=['left','top','zoom','dim','signature'];
+const controls=keys.map(k=>$(k==='signature'?'sig':k));
+const cards=['A','B'].map((v,j)=>{
+ const el=document.createElement('section');
+ el.innerHTML='<button aria-pressed="false"></button><canvas width="1080" height="1440"></canvas><input maxlength="14" placeholder="第一行" aria-label="'+v+' 稿第一行"><input maxlength="14" placeholder="第二行" aria-label="'+v+' 稿第二行">';
+ document.querySelector('.pair').append(el);
+ const [btn,canvas,one,two]=el.children;
+ btn.onclick=canvas.onclick=()=>{data[index].pick=j;render()};
+ one.oninput=two.oninput=()=>{data[index].lines[j]=[one.value,two.value];render()};
+ return {el,btn,canvas,one,two};
+});
+data.forEach((d,i)=>$('choice').add(new Option(d.name,i)));
+function emblem(c,cx,cy,w){c.fillStyle='#e8bc70';let r=w/2.24;for(const [x,y] of [[0,-.62],[-.62,.62],[.62,.62]])c.fillRect(cx+(x-.5)*r,cy+(y-.5)*r,r,r)}
+function paint(canvas, H, rows){
+ const c=canvas.getContext("2d");
+ if(!photo)return;const W=1080, Y=(H-1440)/2;
+ canvas.height=H;let [x,y,w,h]=[0,0,photo.naturalWidth,photo.naturalHeight],z=+$('zoom').value/100,s=Math.max(W/w,1440/h)*z;
+ let dx=(W-w*s)*+$('left').value/100,dy=Y+(1440-h*s)*+$('top').value/100;
+ c.fillStyle='#0a0a09';c.fillRect(0,0,W,H);c.imageSmoothingQuality='high';
+
+ if(dy>0){c.drawImage(photo,x,y,w,1,dx,0,w*s,dy+1)}
+ c.drawImage(photo,x,y,w,h,dx,dy,w*s,h*s);
+ let veil=c.createLinearGradient(0,0,0,H),D=+$('dim').value/100;
+ for(let [at,v] of [[-.17,.41],[-.09,.33],[0,.14],[.2,-.035],[.32,-.065],[.42,-.018],[.51,.1],[.68,.09],[.82,.13],[1,1]])veil.addColorStop(Math.max(0,(at*1440+Y)/H),'rgba(10,10,9,'+ Math.max(0,Math.min(1,D+v))+')');
+ c.fillStyle=veil;c.fillRect(0,0,W,H);
+ let edge=c.createRadialGradient(540,Y+457,235,540,Y+457,754);edge.addColorStop(0,"rgba(22,16,10,0)");edge.addColorStop(1,"rgba(12,10,8,.54)");c.fillStyle=edge;c.fillRect(0,0,W,H);c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#fffaf0';
+ rows=rows.map(t=>t.trim()).filter(Boolean);
+ function style(size){c.font='800 '+size+'px '+font;c.letterSpacing=Math.round(.038*size)+'px'}
+ style(150);let size=Math.min(142,Math.floor(150*932/Math.max(1,...rows.map(t=>c.measureText(t).width))));style(size);
+ rows.forEach((t,i)=>{let m=c.measureText(t);let cx=540+(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2;let cy=Y+940+(i-(rows.length-1)/2)*size*1.32;c.fillText(t,cx-(/？$/.test(t)?size*.12:0),cy+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2)});
+ const sig=$('sig').value.trim();
+ if(sig){
+  c.font='700 55px '+font;c.letterSpacing='9px';
+  const x=540-(c.measureText(sig).width+83)/2;
+  emblem(c,x+27,Y+1223,54);
+  c.fillStyle='#f6e8cc';c.textAlign='left';c.fillText(sig,x+83,Y+1243);
+ }
+}
+
+function render(){
+ const item=data[index];
+ cards.forEach(({canvas,btn,el},j)=>{
+  const on=item.pick===j;
+  el.classList.toggle('selected',on);
+  btn.setAttribute('aria-pressed',String(on));
+  btn.textContent=(j?'B':'A')+(on?' · 已选':' · 选用');
+  if(photo)paint(canvas,+$('ratio').value,item.lines[j]);
+  else canvas.height=+$('ratio').value;
+ });
+ const hasText=item.lines[item.pick].some(t=>t.trim());
+ $('status').textContent=!photo?'选择一张口播原帧':!hasText?'请写入大字':(item.pick?'B':'A')+' 稿 · 1080 × '+$('ratio').value;
+ $('save').disabled=!(photo&&hasText);
+}
+async function change(i){
+ const ticket=++seq;
+ index=i;photo=null;
+ const d=data[i];d.pick??=0;
+ $('choice').value=i;$('upload').value='';
+ controls.forEach((el,j)=>el.value=d[keys[j]]??[50,100,100,59,''][j]);
+ cards.forEach(({one,two},j)=>{[one.value,two.value]=d.lines[j]});
+ render();if(!d.image)return;
+ const img=new Image();img.src=d.image;
+ try{await img.decode()}catch{if(seq===ticket)$('status').textContent='图片无法读取，请重新选择';return}
+ if(seq!==ticket)return;photo=img;render();
+}
+$('choice').onchange=()=>change(+$('choice').value);
+$('ratio').onchange=render;
+controls.forEach((el,j)=>el.oninput=()=>{data[index][keys[j]]=el.value;render()});
+$('upload').onchange=()=>{
+ const f=$('upload').files[0],i=index;if(!f)return;
+ const reader=new FileReader();
+ reader.onload=()=>{Object.assign(data[i],{image:reader.result,left:50,top:100,zoom:100});if(index===i)change(i)};
+ reader.readAsDataURL(f);
+};
+function download(href,suffix){
+ const link=document.createElement('a');link.href=href;
+ link.download=data[index].name.replace(/[\\/:*?"<>|]/g,'')+suffix;link.click();
+}
+$('save').onclick=()=>{
+ const j=data[index].pick;
+ download(cards[j].canvas.toDataURL('image/jpeg',.965),'-'+(j?'B':'A')+'-'+$('ratio').value+'.jpg');
+};
+$('project').onclick=()=>{
+ const json=JSON.stringify(data).replace(/</g,'\\u003c');
+ const saved=source.replace(/(<script id="presets" type="application\/json">)[\s\S]*?(<\/script>)/,(_,a,b)=>a+json+b);
+ const url=URL.createObjectURL(new Blob(['<!doctype html>',saved],{type:'text/html;charset=utf-8'}));
+ download(url,'-改稿.html');setTimeout(()=>URL.revokeObjectURL(url),30000);
+};
+window.ready=change(0);
+</script></html>

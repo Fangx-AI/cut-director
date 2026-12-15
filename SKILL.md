@@ -1,15 +1,23 @@
 ---
 name: cut-director
-description: 把原始口播剪干净并配上字幕。Use when the user asks to clean up, rough-cut, or subtitle a talking-head (口播) video: remove long pauses, filler sounds, stutters, retakes and slips, then add subtitles.
+description: 把原始口播剪干净并配上字幕。支持口播封面选帧、封面大字打磨、双稿比较和封面反馈复用。Use for talking-head cleanup, rough cuts, subtitles, cover frame selection and thumbnail copy comparison.
 ---
 
 # CutDirector
 
-只做一件事：把原始口播剪干净，再配上字幕。不加特效、音乐、B-roll，不调色，不改说话人的原话。字幕默认朴素，用户要美化时可以换样式。
+默认把原始口播剪干净，再配上字幕。不加特效、音乐、B-roll，不调色，不改说话人的原话。字幕默认朴素，用户要美化时可以换样式。
 
-这是一本手册，不是工具。用当前环境里已有的能力剪辑和识别，不要让用户安装软件或注册服务。
+用当前环境里已有的能力剪辑和识别，不要让用户安装软件或注册服务。
 
-## 流程
+## 封面选帧与大字
+
+需要封面时先读[封面选帧、文案与复用](references/cover-copy.md)。只改封面时跳过视频剪辑流程，保留原稿。检查陌生观众只看一秒能否说出主题和观看价值，再用同一张原帧对照两稿。
+
+用浏览器打开本机的[双稿封面编辑器](assets/cover-compare.html)，选择原帧，填写两稿，选中后导出 JPG。可编辑副本包含原图，留在本机。
+
+若有 `~/.cut-director/cover-notes.md`，只参考与当前作者和任务匹配的已确认做法。收到明确要复用的反馈时，更新对应步骤或本机记录，保留选择理由和适用范围。个人素材及偏好不写入公开包。
+
+## 剪辑流程
 
 1. **转写**：拿到逐字时间的转写，识别前给出热词（见 cut.md「转写」）。拿不到时只去停顿，不做字幕，交付时说明"语气词、口误和重录没有处理"。
 2. **剪辑**：按 [references/cut.md](references/cut.md)。
