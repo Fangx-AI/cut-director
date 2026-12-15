@@ -13,5 +13,6 @@ jobs:
         with:
           python-version: '3.12'
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python scripts/check_setup.py
       - run: python -m unittest discover -s tests
       - run: python scripts/check_local_links.py

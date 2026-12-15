@@ -1,60 +1,76 @@
-<div align="center">
+# Fangxin Cut Skill
 
-![CutDirector by Fangx-AI](assets/brand-banner.svg)
+> Five talking-head clips in one recording. Three takes of the same line. Which one would you keep?
 
-[中文](README.md) · [Quick start](#quick-start) · [Demo](#render-the-demo) · [Covers](#compare-two-covers)
+A video editing skill by Fangxin for Codex and Claude Code. Split a long recording by topic, choose takes, time captions and compare two covers from the same frame.
 
-</div>
+[中文](README.md) · [Install](#install) · [Demo](#screen-recordings) · [More by Fangxin](https://github.com/Fangx-AI/fangxin-skills)
 
-# An AI editing skill for demos and talking heads
+![Fangxin Cut Skill](assets/brand-banner.svg)
 
-**“Skip the wait. Zoom in on the button. Show the result in the corner, then take it full screen.”**
+## Which take stays?
 
-Tell Codex or Claude Code how you want the video to look. CutDirector helps your agent turn that request into an editable timeline and render it locally with FFmpeg.
+| Example transcript | Decision |
+| --- | --- |
+| “This took me five… hang on, start again.” | Cut the false start and the reset. |
+| “You'll get a new background in five seconds every time.” | Smooth delivery, but the claim goes beyond a single test. |
+| **“It took me about five seconds to change the background this time.”** | **Keep this one.** The qualifiers matter. |
+
+When both takes are accurate, listen to the transition into the next sentence and check the speaker's eye line. [Take selection guide](references/cut.md)
+
+## Install
+
+```sh
+npx skills add Fangx-AI/fangxin-cut-skill --skill fangxin-cut
+```
+
+Choose your agent and start a new chat. Previously called CutDirector. The new invocation is `$fangxin-cut`. You can also [download the ZIP](https://github.com/Fangx-AI/fangxin-cut-skill/archive/refs/heads/main.zip) and put the folder containing `SKILL.md` in `~/.codex/skills/fangxin-cut` or `~/.claude/skills/fangxin-cut`. Keep any local changes in your previous installation.
+
+## Try it on your footage
+
+```text
+Use $fangxin-cut to split this recording into five clips by topic.
+I restarted a few times. Keep the best complete take of each line.
+Check that each MP4, caption file and cover matches the opening sentence.
+```
+
+```text
+Use $fangxin-cut to swap the line at 1:05 for the previous take.
+Keep the laugh and shift the following subtitles to match.
+```
+
+[Batch workflow](references/batch.md) · [Review notes](references/review.md)
+
+Your agent needs access to your footage and editing tools. Word-level timestamps are needed to cut retakes precisely. Without them, the agent should only trim confirmed silence. If it cannot render, it should return an edit plan or project. The detailed guides and cover editor interface are in Chinese.
+
+## Screen recordings
+
+“Skip the wait. Show the result below the button, then take it full screen.”
 
 [![A simulated screencast and its edited version play side by side. The edit highlights the input field, skips a wait, shows a sunset in an inset and continues it full screen.](assets/edit-demo-en.gif)](examples/preview.mp4)
 
 <div align="center">
 
-[**Video + audio ↗**](https://raw.githubusercontent.com/Fangx-AI/cut-director/main/examples/preview.mp4) · [Source](examples/screen.mp4) · [Edit plan](examples/director.json)
+[**Download the edit with sound ↗**](https://raw.githubusercontent.com/Fangx-AI/fangxin-cut-skill/main/examples/preview.mp4) · [Original screencast](examples/screen.mp4) · [Edit decisions](examples/director.json)
 
 </div>
 
 The 8.8-second simulated recording on the left becomes an 8-second edit on the right. The sunset is a separate animation included in this repo. Run the same edit locally without an AI account or API key.
 
-## Quick start
+## Keep the button visible
 
-In Codex, send this instruction.
+Pause at 4.60 seconds. The first inset hid the confirmation button. The second sits below it. Record the reason in the project's `edit-notes.md` so an agent with access to the file can check for the same problem next time.
 
-```text
-$skill-installer install https://github.com/Fangx-AI/cut-director
-```
+![The first picture-in-picture blocks the button. In the revision the button is visible.](assets/placement.jpg)
 
-Alternatively, [download the repo](https://github.com/Fangx-AI/cut-director/archive/refs/heads/main.zip). Put the folder containing `SKILL.md` in `~/.codex/skills/cut-director` or `~/.claude/skills/cut-director`. Restart the client, attach a clip and try one of these prompts.
-
-**Clean up a talking head**
-
-```text
-Use $cut-director to keep the clearest complete take of each sentence.
-Keep intentional pauses. Export the captioned video and an SRT file.
-Flag up to three cuts I should listen to, using timestamps in the final edit.
-```
-
-**Edit a product walkthrough**
-
-```text
-Use $cut-director to open on the result, then walk through the steps.
-Zoom after the pointer settles. Keep the feedback visible after each click.
-Mark any skipped waiting time. Keep the inset clear of the controls.
-```
-
-Your agent needs access to your footage and editing tools. Word-level timestamps are needed to cut retakes precisely. Without them, the agent should only trim confirmed silence. If it cannot render, it should return an edit plan or project. The detailed guides and cover editor interface are in Chinese.
+The [21 editing techniques](references/effects.md) cover attention, timing and transitions. The first 15 link to earlier demos. The bundled renderer implements the three operations above. Other techniques require an editor or animation tools.
 
 ## Render the demo
 
 From the repository root, run the following with Python 3.10+, FFmpeg with libx264 and AAC, and ffprobe on your PATH. No additional Python packages are required.
 
 ```sh
+python scripts/check_setup.py
 python scripts/director.py examples/director.json preview-v1 --render
 ```
 
@@ -82,17 +98,9 @@ The output now runs for 7.8 seconds. The inset still starts at 4,640 ms in the s
 
 </details>
 
-## Keep the button visible
-
-Pause at 4.60 seconds. The first inset hid the confirmation button. The second sits below it. Record the reason in the project's `edit-notes.md` so an agent with access to the file can check for the same problem next time.
-
-![The first picture-in-picture blocks the button. In the revision the button is visible.](assets/placement.jpg)
-
-The [21 editing techniques](references/effects.md) cover attention, timing and transitions. The first 15 link to earlier demos. The bundled renderer implements the three operations above. Other techniques require an editor or animation tools.
-
 ## Compare two covers
 
-[Save the offline editor as HTML](https://raw.githubusercontent.com/Fangx-AI/cut-director/main/assets/cover-compare.html) and open it in your browser. Pick a frame, type two headlines, select A or B and export a 1080 × 1440 or 1080 × 1920 JPEG. The editable copy includes the source image. Keep it private.
+[Save the offline editor as HTML](https://raw.githubusercontent.com/Fangx-AI/fangxin-cut-skill/main/assets/cover-compare.html) and open it in your browser. Pick a frame, type two headlines, select A or B and export a 1080 × 1440 or 1080 × 1920 JPEG. The editable copy includes the source image. Keep it private.
 
 [![The same frame and crop with two headlines in the Chinese interface](assets/cover-demo.jpg)](assets/cover-compare.html)
 
@@ -108,9 +116,11 @@ The [21 editing techniques](references/effects.md) cover attention, timing and t
 
 ## Contribute a reproducible edit
 
-[Open an issue](https://github.com/Fangx-AI/cut-director/issues) with the output timestamp, what happened and what you expected to see or hear. Use a small public example and keep private footage out of the report.
+[Open an issue](https://github.com/Fangx-AI/fangxin-cut-skill/issues) with the output timestamp, what happened and what you expected to see or hear. Use a small public example and keep private footage out of the report.
 
-[Editing guide](references/directing.md) · [Review checklist](references/review.md) · [Sources and credits](references/sources.md) · [Commit history](https://github.com/Fangx-AI/cut-director/commits/main/)
+[Editing guide](references/directing.md) · [Review checklist](references/review.md) · [Sources and credits](references/sources.md) · [Commit history](https://github.com/Fangx-AI/fangxin-cut-skill/commits/main/)
+
+The setup checks and task-first documentation were inspired by [qiaomu-cut](https://github.com/joeseesun/qiaomu-cut-skill). Thanks also to [cut-video](https://github.com/louisedesadeleer/cut-video) and [JJKoubo](https://github.com/darrenli6/JJKoubo).
 
 ## License
 

@@ -1,71 +1,86 @@
-<div align="center">
+# Fangxin Cut Skill
 
-![CutDirector · 给 AI 智能体的剪辑时间线](assets/brand-banner.svg)
+> 我试过一口气录完五条口播。五条都在一个文件里，同一句话要是说了三遍，剪的时候该留哪遍？
 
-[English](README.en.md) · [快速上手](#快速上手) · [21 种手法](references/effects.md) · [封面](#同一帧试两版封面)
+**方鑫的口播和录屏剪辑 Skill**，给 Codex、Claude Code 用。把整段素材交给它，按话题拆开、挑重录、校字幕。封面也可以直接从原片里选。
 
-</div>
+[English](README.en.md) · [安装](#安装) · [看剪辑效果](#录屏怎么剪) · [方鑫的其他工具](https://github.com/Fangx-AI/fangxin-skills)
 
-# 用 AI 剪口播、配字幕，把录屏讲清楚
+![Fangxin Cut Skill](assets/brand-banner.svg)
 
-**“把等待剪掉，按钮放大一点。结果先放右下角，别挡住操作，最后再铺满全屏。”**
+## 最顺的那遍，有时得剪掉
 
-CutDirector 是给 Codex 和 Claude Code 用的剪辑 Skill。用一句话描述你想要的效果，剪完能按时间点逐处修改。
+假设你在拍一期 AI 换图实测，录了这三遍。
 
-[![左侧为 8.8 秒模拟录屏，右侧为 8 秒成片。依次框选输入框，跳过等待并放大，加入画中画，最后全屏展示日落动画。](assets/edit-demo.gif)](examples/preview.mp4)
+| 原话示例 | 怎么剪 |
+| --- | --- |
+| “这个图我用了五……等一下，重来。” | 连同重来口令一起剪掉。 |
+| “以后换场景，五秒就搞定。” | 说得很顺，但把一次体验说成了每次都行。 |
+| **“我这次换了个场景，大概用了五秒。”** | **留这一遍。** “这次”和“大概”都得留。 |
 
-<div align="center">
+两遍意思都对，再听哪遍跟下句话接得上，看哪遍没在低头读稿。[挑重录的具体规则](references/cut.md)
 
-[**有声成片 ↗**](https://raw.githubusercontent.com/Fangx-AI/cut-director/main/examples/preview.mp4) · [原片](examples/screen.mp4) · [剪辑参数](examples/director.json) · [本地复现](#自己跑出这段样片)
+## 安装
 
-</div>
-
-左边是 8.8 秒模拟录屏。右边用仓库里的脚本剪掉 0.8 秒等待，把预制的日落动画从小窗接到全屏。
-
-## 快速上手
-
-### 在 Codex 里安装
-
-```text
-$skill-installer install https://github.com/Fangx-AI/cut-director
+```sh
+npx skills add Fangx-AI/fangxin-cut-skill --skill fangxin-cut
 ```
 
-也可以[下载仓库](https://github.com/Fangx-AI/cut-director/archive/refs/heads/main.zip)，解压后把含有 `SKILL.md` 的目录放到 `~/.codex/skills/cut-director` 或 `~/.claude/skills/cut-director`。重启客户端，附上素材，选一句试试。
+选择 Codex 或 Claude Code，装好后开一个新对话。项目原名 CutDirector，安装新版后用 `$fangxin-cut`。已经剪好的视频不用动。
 
-**一口气录了好几遍**
+<details>
+<summary>手动安装和旧版迁移</summary>
 
-```text
-用 $cut-director 剪这条口播。重说的地方留最自然、意思最完整的一遍。
-保留有意的停顿，给我带字幕的成片和 SRT，标出最值得复听的三个时间点。
-```
+[下载 ZIP](https://github.com/Fangx-AI/fangxin-cut-skill/archive/refs/heads/main.zip)。把解压后含有 `SKILL.md` 的那层目录改名为 `fangxin-cut`，放到 `~/.codex/skills/` 或 `~/.claude/skills/` 下。保留旧版中的个人修改。新版优先读取 `~/.fangxin-cut/cover-notes.md`，也兼容旧的 `~/.cut-director/cover-notes.md`。
 
-**刚录完一个产品教程**
+</details>
 
-```text
-用 $cut-director 剪这段录屏。先展示结果，再从第一步开始。
-鼠标停稳时再放大，点击后保留反馈。标明跳过的等待，别挡住按钮。
-```
+## 你可以直接这样说
 
-**只做封面，保留成片**
+**五条录在一起** · [分条方法](references/batch.md)
 
 ```text
-用 $cut-director 从这段视频选一张眼神清楚的原帧。
-同一张图写两版大字，让陌生人一秒看懂主题和收获。导出 3:4 和 9:16。
+用 $fangxin-cut 剪这段视频。我一口气录了五条，中间有几次重来。
+按内容分开，每条给我 MP4、字幕和封面。导出后对一下第一句话，别把封面配串了。
 ```
 
-智能体需要能读取本地素材，并调用转写和视频处理工具。没有逐字时间时，口播只处理有把握的静音。没有可用的渲染工具时，先交付剪辑表或工程。[查看执行条件](references/execution.md)
+**只改一处** · [按时间返修](references/review.md)
 
-## 同一帧试两版封面
+```text
+用 $fangxin-cut 看成片 1 分 05 秒。这句话换回上一遍，笑声留着。
+后面字幕跟着走，其他地方别动。
+```
 
-左边只说“录屏教程”，右边直接点出画中画挡按钮的问题。把照片、色调和取景固定下来，只比较文字。
+**只做封面** · [原帧和标题怎么选](references/cover-copy.md)
 
-[![封面编辑器实拍。左稿为录屏教程怎么剪清楚，右稿为画中画放哪才不挡按钮。](assets/cover-demo.jpg)](assets/cover-compare.html)
+```text
+用 $fangxin-cut 从这条视频里挑一张我看着镜头的画面。
+同一张图试两版大字。让第一次刷到的人一眼看懂，这条视频能帮他做什么。
+```
 
-**可以单独使用。** [保存编辑器 HTML](https://raw.githubusercontent.com/Fangx-AI/cut-director/main/assets/cover-compare.html) 到本机，用浏览器打开。选一张原帧，改两行字，就能导出 1080 × 1440 或 1080 × 1920 的 JPG。照片在本机处理。保存的可编辑副本含原图，请自行保管。
+剪口播需要智能体能读取素材、调用转写和剪辑工具。没有逐字时间时，只处理有把握的静音。只有剪辑计划、没有渲染条件时，会说明哪些文件还没生成。
 
-[选帧与文案检查](references/cover-copy.md) · [编辑器源码](assets/cover-compare.html)
+## 录屏怎么剪
 
-## 六种字幕，一句原话
+“等待那段剪掉。点完以后先把结果放右下角，别压住按钮，最后再铺满全屏。”
+
+[![原始模拟录屏与本地渲染结果对比](assets/edit-demo.gif)](examples/preview.mp4)
+
+[看 8 秒有声成片](https://raw.githubusercontent.com/Fangx-AI/fangxin-cut-skill/main/examples/preview.mp4) · [原片](examples/screen.mp4) · [剪辑参数](examples/director.json) · [复现样片](#在本机跑一遍)
+
+**第 4.60 秒，第一版把「完成」挡住了。** 同一帧，左边是初稿，右边缩小了画中画，往下挪了一点。
+
+![同帧对比，右图保留了完成按钮](assets/placement.jpg)
+
+这次返修可以记在项目的 `edit-notes.md` 里。下一条录屏先找按钮在哪，再放画中画。要是按钮换到了右下角，小窗也得换位置。
+
+[21 种剪辑手法](references/effects.md)里，前 15 种附历史演示。配套脚本直接支持框选、局部放大和画面叠加。其余手法给出做法和适用条件，需要配合相应剪辑工具。
+
+## 封面和字幕
+
+[保存封面编辑器](https://raw.githubusercontent.com/Fangx-AI/fangxin-cut-skill/main/assets/cover-compare.html)为 HTML 文件，双击就能用。两稿共用原帧和取景，可导出 3∶4 或 9∶16 的 JPG。照片在本机处理，可编辑副本里也有原图。
+
+[![同一帧，两种标题](assets/cover-demo.jpg)](assets/cover-compare.html)
 
 | 普通白字 | 重点高亮 | 半透明底条 |
 | :---: | :---: | :---: |
@@ -75,65 +90,36 @@ $skill-installer install https://github.com/Fangx-AI/cut-director
 
 默认用普通白字。已经有 SRT，可以直接[换样式](references/subtitle-styles.md)，不用重做转写。逐字变色需要真实的逐字时间。
 
-## 21 种剪辑手法，按问题选
+## 在本机跑一遍
 
-| 观众遇到的问题 | 试哪一招 | 如何检查 |
-| --- | --- | --- |
-| “刚才点了哪儿？” | 007 页面焦点锁定、021 局部切近 | 操作前看清目标，操作后看清反馈 |
-| “前后到底改了什么？” | 014 同构图前后对比 | 两次画面用相同的位置和比例 |
-| “讲到哪一步了？” | 011 任务看板、015 演示接力 | 上一镜的结果接上下一镜的输入 |
-| “人像挡住操作了。” | 018 讲者让位 | 先标出控件和字幕的位置，再放小窗 |
-
-[**打开完整效果库 →**](references/effects.md) 每一项都列出适用场景、做法和容易出错的地方。前 15 项附历史演示。内置脚本可直接渲染 `focus` 框选、`punch` 切近、`insert` 叠加三类效果。其余手法按指引在现有剪辑或动画工具里完成。
-
-## 自己跑出这段样片
-
-准备 Python 3.10+、FFmpeg（含 libx264 和 AAC）和 ffprobe。在仓库根目录运行，无需 AI 账号、API 密钥或额外的 Python 包。
+上面的录屏用模拟界面和预先做好的日落动画演示。下载仓库后，在根目录运行下面两条命令。需要 Python 3.10+、FFmpeg 和 ffprobe，不需要 API 密钥。
 
 ```sh
+python scripts/check_setup.py
 python scripts/director.py examples/director.json preview-v1 --render
 ```
 
-打开 `preview-v1/preview.mp4`。成片为 **8 秒、1280 × 720、25 fps**。`plan.json` 保留原片与成片的时间对应关系，`filters.txt` 记录实际使用的 FFmpeg 滤镜。再跑一次时请换个新的输出目录。
+打开 `preview-v1/preview.mp4`。原片 8.8 秒，省去 0.8 秒等待，成片 8 秒、200 帧。剪点写在 `plan.json`，滤镜写在 `filters.txt`。每次运行换一个新的输出目录。
 
 <details>
-<summary><b>动手改一刀，看看后面的镜头怎么跟着移动</b></summary>
+<summary>改一个剪点，后面的画面会怎么变？</summary>
 
-在 `examples/` 里复制一份 `director.json`，命名为 `recut.json`。把第一段保留范围从 `[0, 2400]` 改为 `[0, 2200]`，再运行下面的命令。只生成计划时不需要 FFmpeg。
+在 `examples/` 里复制 `director.json` 为 `recut.json`，把第一段从 `[0, 2400]` 改为 `[0, 2200]`。只算时间不需要 FFmpeg。
 
 ```sh
 python scripts/director.py examples/recut.json plan-v2
 ```
 
-打开 `plan-v2/plan.json`，成片缩短到 7.8 秒。画中画的原片起点仍是 4640 毫秒，成片起点从 3840 移到 3640 毫秒。你只改了一处剪点。
-
-[参数说明与限制](references/execution.md) · [时间映射源码](scripts/director.py) · [渲染源码](scripts/director_render.py)
+查看 `plan-v2/plan.json`。片长变成 7.8 秒，画中画从成片 3.84 秒移到 3.64 秒。脚本执行写好的时间表，选重录和语音识别由智能体配合其他工具完成。
 
 </details>
 
-示例使用模拟录屏、预先制作的日落动画和合成配乐。脚本按 JSON 执行已选定的剪点，语音识别和内容判断由智能体配合相应工具完成。
+[执行手册](references/execution.md) · [字幕断句](references/subtitles.md) · [画面与声音](references/directing.md) · [反馈问题](https://github.com/Fangx-AI/fangxin-cut-skill/issues)
 
-## 下一条视频，沿用你确认过的剪法
+## 关于方鑫
 
-**同一条样片，停在第 4.60 秒。** 左边的初稿挡住了「完成」按钮。右边缩小预览，往下挪，操作和结果就能同时看清。[查看这次返修的坐标和帧号](references/review.md)
+我在[《一人公司纪实》](https://github.com/Fangx-AI/fangxin-skills)里写自己做产品、做内容时踩过的坑。剪视频时碰到的问题，就拿到这里一条一条改。
 
-![左图预览遮住完成按钮，右图修订后按钮完整可见](assets/placement.jpg)
+感谢[向阳乔木的 qiaomu-cut](https://github.com/joeseesun/qiaomu-cut-skill)给我的启发，尤其是怎么从一句拍摄需求讲到工程、环境检查和结果验收。清剪和字幕也参考了 [cut-video](https://github.com/louisedesadeleer/cut-video)、[JJKoubo](https://github.com/darrenli6/JJKoubo) 等项目。[更多来源](references/sources.md)
 
-告诉智能体“教程里的画中画以后避开右边的按钮”。它会把适用条件和修改原因记在项目的 `edit-notes.md`。下次能读取这份记录时，就可以先检查按钮的位置。私人素材和反馈留在本机。
-
-[口播清剪](references/cut.md) · [字幕断句](references/subtitles.md) · [画面与声音](references/directing.md) · [审片与返修](references/review.md) · [方法来源与致谢](references/sources.md)
-
-清剪和字幕还参考了 [cut-video](https://github.com/louisedesadeleer/cut-video) 和 [JJKoubo](https://github.com/darrenli6/JJKoubo)。
-
-## 参与改进
-
-有一刀没剪对？[提一个 Issue](https://github.com/Fangx-AI/cut-director/issues)，写下成片时间、实际效果和你希望保留的内容。用公开样例就能复现的话，请附最小参数，别上传私人原片。
-
-如果 CutDirector 帮你剪完了第一条视频，欢迎点个 Star，让更多创作者发现它。
-
-## 更新与许可
-
-- **2026-12-15**　新增封面双稿编辑器、21 种剪辑手法、时间映射和本地样片渲染。[提交记录](https://github.com/Fangx-AI/cut-director/commits/main/)
-- **2026-12-14**　改进逐字字幕计时与输入检查，保护已有字幕文件。
-
-代码采用 [AGPL-3.0-or-later](LICENSES/AGPL-3.0-or-later.txt)，文档与示例素材采用 [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt)。署名 **CutDirector by Fangx-AI**。详见 [LICENSE](LICENSE) 和 [NOTICE](NOTICE)。
+代码采用 [AGPL-3.0-or-later](LICENSES/AGPL-3.0-or-later.txt)，文档和示例素材采用 [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt)。保留原署名 **CutDirector by Fangx-AI**。详见 [LICENSE](LICENSE) 和 [NOTICE](NOTICE)。

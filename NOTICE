@@ -1,13 +1,13 @@
-CutDirector
+Fangxin Cut Skill (formerly CutDirector)
 Copyright (c) 2026 Fangx-AI and CutDirector contributors.
-https://github.com/Fangx-AI/cut-director
+https://github.com/Fangx-AI/fangxin-cut-skill
 
 Software is licensed under AGPL-3.0-or-later. SKILL.md, both READMEs and
 references/** are licensed under CC BY-SA 4.0. When redistributing or adapting
 CutDirector content, retain:
 
   CutDirector by Fangx-AI
-  https://github.com/Fangx-AI/cut-director
+  https://github.com/Fangx-AI/fangxin-cut-skill
 
 The original demonstration materials in examples/ (screen.mp4, result.mp4,
 score.mp3, director.json and preview.mp4) and the accompanying documentation

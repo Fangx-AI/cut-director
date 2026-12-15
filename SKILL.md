@@ -1,15 +1,17 @@
 ---
-name: cut-director
-description: 支持口播封面选帧、封面大字打磨、双稿比较和封面反馈复用。剪辑视频和积累可复用的导演手法。用于口播清剪、去口误和重录、字幕、访谈多机位、录屏教程、产品演示、长视频切片、分镜、B-roll、画中画、焦点标注、转场、节奏音效、动效拆解、审片返修及将实例做成特效配方。Use for talking-head cleanup, video editing, motion graphics, audiovisual timing, reference breakdowns and edit review.
+name: fangxin-cut
+description: 方鑫的口播与录屏剪辑 Skill（原 CutDirector）。用于把一次连录拆成多条口播、选重录、剪口误、校字幕、精剪录屏、画中画、焦点标注、配乐与动效、审片返修、选帧和封面大字对照。Use for video editing, splitting a recording into separate clips, selecting takes, captions, screen tutorials, B-roll, motion graphics, edit review and cover design.
 ---
 
-# CutDirector
+# Fangxin Cut Skill
 
-口播项目开始前，若本机有 `~/.cut-director/cover-notes.md`，只参考与当前作者和任务匹配的已确认做法。收到明确要复用的反馈时，更新对应步骤或本机记录，保留选择理由和适用范围。个人素材及偏好不写入公开包。
+口播项目先查当前项目的 `edit-notes.md`。封面偏好先查 `~/.fangxin-cut/cover-notes.md`，没有再读旧路径 `~/.cut-director/cover-notes.md`。只采用与作者和任务相符的确认项。个人反馈与素材仅留本机。
 
 先说清这段要让观众看见、听懂或感受到什么。用素材中的一个时刻作为依据。能直接做的就做，别让用户填写制作表。
 
 ## 先选任务
+
+- **一次连录了多条**。按[连录分条](references/batch.md)先划分内容边界，再在每条内选重录。整批共用一次转写。每条独立核对开头、字幕、封面和导出文件。
 
 - **封面、封面大字或同图改稿**。先读[封面选帧、文案与复用](references/cover-copy.md)。检查陌生观众只看一秒能否说出主题和观看价值。保留原稿，在本机用[双稿封面编辑器](assets/cover-compare.html)对照同一原帧上的两版大字。选中后导出 JPG，可编辑副本含原图，留在本机。只改封面时跳过视频剪辑，成片含封面时核对标题、首屏与正片。
 - **剪干净、剪口播、只配字幕**。默认自然节奏，按[清剪](references/cut.md)和[字幕](references/subtitles.md)执行。只配字幕不剪画面，只清剪且不要字幕就跳过字幕。没有额外要求时保留原声原画。要美化或强调时再用[六套字幕样式](references/subtitle-styles.md)。

@@ -1,4 +1,4 @@
 interface:
-  display_name: "CutDirector · AI 剪辑与特效"
+  display_name: "Fangxin Cut Skill · 方鑫剪辑"
   short_description: "剪口播、配字幕、放大录屏细节，用同一帧对照两版封面，按时间点返修"
-  default_prompt: "用 $cut-director 剪这段素材，按内容安排节奏、字幕和必要的特效，并标出值得复看的时间点。"
+  default_prompt: "用 $fangxin-cut 剪这段素材。如果连录了几条，按主题拆开。重录留意思完整、讲得自然的那遍，给我成片和字幕。"
