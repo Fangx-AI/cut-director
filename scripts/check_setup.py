@@ -45,10 +45,12 @@ def main():
     root = Path(__file__).resolve().parents[1] / "examples"
     try:
         from director import compile_plan
-        spec = json.loads((root / "director.json").read_text(encoding="utf-8"))
-        plan = compile_plan(spec)
-        files = {spec["source"], spec["music"]}
-        files.update(e["file"] for e in plan["effects"] if e["kind"] == "insert")
+        files = set()
+        for project in ("director.json", "coast.json"):
+            spec = json.loads((root / project).read_text(encoding="utf-8"))
+            plan = compile_plan(spec)
+            files.update((spec["source"], spec["music"]))
+            files.update(e["file"] for e in plan["effects"] if e["kind"] == "insert")
         for filename in sorted(files):
             asset = root / filename
             if not asset.is_file() or not asset.stat().st_size:

@@ -18,6 +18,17 @@ def example():
 
 
 class PlanTests(unittest.TestCase):
+    def test_coast_preview_continues_in_full_screen(self):
+        project = json.loads((ROOT / 'examples/coast.json').read_text(encoding='utf8'))
+        plan = compile_plan(project)
+        self.assertEqual((plan['duration_ms'], plan['frames']), (7200, 180))
+        self.assertEqual([(e['kind'], e['output'][0]) for e in plan['effects']],
+                         [('focus', 400), ('punch', 1800), ('insert', 3200), ('insert', 4800)])
+        window, full = plan['effects'][-2:]
+        self.assertEqual(window['file'], full['file'])
+        self.assertEqual(window['output'][1], full['output'][0])
+        self.assertEqual(full['offset'], window['output'][1] - window['output'][0])
+
     def test_readme_demo_and_recut(self):
         project = example()
         plan = compile_plan(project)
