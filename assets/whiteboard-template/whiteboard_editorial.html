@@ -1,0 +1,857 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: transparent;
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Safe-zone wings: center face (34%..66%) is 100% untouched */
+  .scrim {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1120px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .scrim-left {
+    left: 0;
+    background: linear-gradient(90deg, rgba(8, 12, 24, 0.72) 0%, rgba(8, 12, 24, 0.48) 44%, rgba(8, 12, 24, 0.16) 72%, rgba(8, 12, 24, 0) 100%);
+  }
+  .scrim-right {
+    right: 0;
+    background: linear-gradient(270deg, rgba(8, 12, 24, 0.74) 0%, rgba(8, 12, 24, 0.50) 44%, rgba(8, 12, 24, 0.16) 72%, rgba(8, 12, 24, 0) 100%);
+  }
+  .wing {
+    position: absolute;
+    top: 68px;
+    width: 604px;
+    pointer-events: none;
+  }
+  .wing-left { left: 40px; }
+  .wing-right { right: 40px; }
+
+  .board {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background-color: #fffdf8;
+    background-image: radial-gradient(#d8d0c0 1.45px, transparent 1.45px);
+    background-size: 22px 22px;
+    border: 3.5px solid #18181b;
+    border-radius: 22px;
+    box-shadow: 10px 12px 0 rgba(15, 23, 42, 0.24), 0 20px 40px rgba(15, 23, 42, 0.16);
+    padding: 28px 30px;
+    opacity: 0;
+    transform-origin: top center;
+  }
+
+  .top-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #0f172a;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 7px 16px;
+    border-radius: 999px;
+  }
+  .num-badge {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 24px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2.5px solid #18181b;
+    box-shadow: 3px 4px 0 #18181b;
+    flex-shrink: 0;
+  }
+  .num-badge.red { background: #ef4444; }
+  .num-badge.green { background: #10b981; }
+  .num-badge.amber { background: #f59e0b; color: #18181b; }
+
+  .h1 {
+    font-size: 46px;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .h2 {
+    font-size: 34px;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.25;
+  }
+  .sub {
+    font-size: 22px;
+    font-weight: 600;
+    color: #475569;
+    margin-top: 8px;
+  }
+
+  /* Animated fluorescent highlighter */
+  .hl-wrap {
+    position: relative;
+    display: inline-block;
+    z-index: 1;
+    padding: 0 6px;
+  }
+  .hl-bg {
+    position: absolute;
+    left: 0;
+    bottom: 4px;
+    height: 20px;
+    width: 0%;
+    background: #fde047;
+    border-radius: 4px;
+    z-index: -1;
+  }
+
+  /* Roadmap list in Act 1 */
+  .roadmap {
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 2.5px dashed #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .rm-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-size: 23px;
+    font-weight: 800;
+    color: #1e293b;
+    opacity: 0;
+  }
+  .rm-idx {
+    font-size: 18px;
+    font-weight: 900;
+    color: #2563eb;
+    background: #dbeafe;
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+
+  /* Act 2 Value Rows */
+  .val-list {
+    margin-top: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .val-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #ffffff;
+    border: 2.5px solid #18181b;
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 4px 5px 0 rgba(15, 23, 42, 0.14);
+    opacity: 0;
+  }
+  .val-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #eff6ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .val-title { font-size: 25px; font-weight: 900; color: #0f172a; }
+  .val-desc { font-size: 19px; font-weight: 600; color: #64748b; margin-top: 3px; }
+
+  /* macOS Chrome Window */
+  .mac-bar {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+  .dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,0.18); }
+  .dot.r { background: #ff5f56; }
+  .dot.y { background: #ffbd2e; }
+  .dot.g { background: #27c93f; }
+  .mac-title { margin-left: 8px; font-size: 20px; font-weight: 800; color: #475569; }
+
+  .prog-track {
+    width: 100%;
+    height: 22px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    border: 2px solid #18181b;
+    overflow: hidden;
+    margin: 18px 0;
+  }
+  .prog-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2563eb, #10b981);
+    border-radius: 999px;
+  }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #ffffff;
+    border: 2px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 15px 18px;
+    margin-top: 12px;
+    font-size: 24px;
+    font-weight: 800;
+    color: #0f172a;
+    opacity: 0;
+  }
+  .chk-box {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #10b981;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .gold-banner {
+    margin-top: 20px;
+    background: #0f172a;
+    color: #fde047;
+    border: 2.5px solid #18181b;
+    border-radius: 16px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 26px;
+    font-weight: 900;
+    box-shadow: 5px 6px 0 #fde047;
+    opacity: 0;
+  }
+
+  /* Act 3 Git Branch Graph */
+  .graph-box {
+    background: #0f172a;
+    border: 2.5px solid #18181b;
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin: 16px 0 18px 0;
+  }
+  .concept-card {
+    background: #ffffff;
+    border: 2.5px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 15px 18px;
+    margin-top: 12px;
+    transition: none;
+  }
+  .concept-card.active {
+    border-color: #2563eb;
+    background: #eff6ff;
+    box-shadow: 5px 5px 0 #2563eb;
+  }
+  .concept-card.active-green {
+    border-color: #10b981;
+    background: #ecfdf5;
+    box-shadow: 5px 5px 0 #10b981;
+  }
+  .c-head { font-size: 25px; font-weight: 900; color: #0f172a; }
+  .c-sub { font-size: 19px; font-weight: 600; color: #475569; margin-top: 3px; }
+
+  /* Act 4 GitHub UI */
+  .url-bar {
+    background: #f1f5f9;
+    border: 2.5px solid #2563eb;
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-family: "Consolas", "JetBrains Mono", monospace;
+    font-size: 25px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 18px;
+  }
+  .field-box {
+    background: #ffffff;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  }
+  .field-lbl { font-size: 17px; font-weight: 700; color: #64748b; margin-bottom: 6px; }
+  .field-val { font-family: "Consolas", monospace; font-size: 24px; font-weight: 800; color: #0f172a; }
+  .gh-btn {
+    position: relative;
+    background: #16a34a;
+    color: #fff;
+    border: 2.5px solid #14532d;
+    border-radius: 12px;
+    padding: 16px 22px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 900;
+    box-shadow: 4px 5px 0 #14532d;
+  }
+  .cursor-svg {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    pointer-events: none;
+    filter: drop-shadow(2px 4px 3px rgba(0,0,0,0.35));
+  }
+  .ripple {
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 4px solid #fde047;
+    opacity: 0;
+  }
+  .success-toast {
+    margin-top: 16px;
+    background: #ecfdf5;
+    border: 2.5px solid #10b981;
+    color: #065f46;
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 23px;
+    font-weight: 900;
+    text-align: center;
+    opacity: 0;
+  }
+
+  /* Act 4 Right: Search Repos */
+  .repo-card {
+    background: #ffffff;
+    border: 2.5px solid #18181b;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-top: 14px;
+    box-shadow: 4px 5px 0 rgba(15, 23, 42, 0.14);
+    opacity: 0;
+  }
+  .repo-top { display: flex; justify-content: space-between; align-items: center; }
+  .repo-name { font-family: "Consolas", monospace; font-size: 22px; font-weight: 900; color: #2563eb; }
+  .star-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #fef9c3;
+    border: 2px solid #eab308;
+    color: #854d0e;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 18px;
+    font-weight: 900;
+  }
+
+  /* Act 5 Manifesto Closer */
+  .closer-board {
+    background: #0f172a;
+    color: #ffffff;
+    border: 3.5px solid #fde047;
+    border-radius: 22px;
+    padding: 30px 32px;
+    box-shadow: 10px 12px 0 rgba(253, 224, 71, 0.35);
+    opacity: 0;
+  }
+  .closer-big { font-size: 42px; font-weight: 900; line-height: 1.25; color: #ffffff; }
+  .closer-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    background: #fde047;
+    color: #0f172a;
+    font-size: 26px;
+    font-weight: 900;
+    padding: 12px 24px;
+    border-radius: 12px;
+  }
+  /* Top Chapter Progress Bar */
+  .prog-bar-wrap {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 8px;
+    background: rgba(15, 23, 42, 0.35);
+    z-index: 50;
+  }
+  .prog-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #3b82f6 0%, #10b981 55%, #facc15 100%);
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.55);
+  }
+  .chap-tick {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 3px;
+    background: rgba(255, 255, 255, 0.72);
+  }
+  .chap-pill {
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.78);
+    color: #f8fafc;
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    padding: 6px 18px;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 50;
+  }
+  .chap-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: #facc15;
+  }
+  /* Playful red-pen 6->5 sticky note */
+  .oops-note {
+    position: absolute;
+    right: -18px;
+    bottom: -24px;
+    background: #fef08a;
+    border: 3px solid #18181b;
+    border-radius: 14px;
+    padding: 10px 16px;
+    box-shadow: 5px 6px 0 rgba(15, 23, 42, 0.28);
+    transform: rotate(3.5deg) scale(0.8);
+    opacity: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 21px;
+    font-weight: 900;
+    color: #18181b;
+    z-index: 20;
+  }
+  .strike-six {
+    position: relative;
+    color: #64748b;
+    padding: 0 3px;
+  }
+  .strike-six::after {
+    content: "";
+    position: absolute;
+    left: -2px; right: -2px; top: 50%;
+    height: 4px;
+    background: #ef4444;
+    transform: rotate(-14deg);
+    border-radius: 2px;
+  }
+  .tail-wipe {
+    position: absolute;
+    inset: 0;
+    background: #0b1120;
+    opacity: 0;
+    z-index: 90;
+  }
+</style>
+</head>
+<body>
+<div class="prog-bar-wrap">
+  <div id="top_prog" class="prog-bar-fill"></div>
+  <div class="chap-tick" style="left:19.9%;"></div>
+  <div class="chap-tick" style="left:31.4%;"></div>
+  <div class="chap-tick" style="left:44.2%;"></div>
+  <div class="chap-tick" style="left:65.3%;"></div>
+  <div class="chap-tick" style="left:75.1%;"></div>
+</div>
+<div id="chap_pill" class="chap-pill"><span class="chap-dot"></span><span id="chap_txt">INTRO · 零基础入门</span></div>
+<div id="tail_wipe" class="tail-wipe"></div>
+<div id="scrim_l" class="scrim scrim-left"></div>
+<div id="scrim_r" class="scrim scrim-right"></div>
+
+<!-- LEFT WING -->
+<div class="wing wing-left">
+  <!-- ACT 1: HERO ROADMAP (0.15s - 6.2s) -->
+  <div id="b1" class="board">
+    <div class="top-row">
+      <svg width="46" height="46" viewBox="0 0 24 24" fill="#0f172a">
+        <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.07 11.07 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+      </svg>
+      <div class="pill">ZERO-TO-HERO 教程</div>
+    </div>
+    <div class="h1">GitHub <span class="hl-wrap">全套教程<span id="hl1" class="hl-bg"></span></span></div>
+    <div class="sub">全网最全 · 零基础一节课彻底搞懂</div>
+    <div id="rm_wrap" class="roadmap" style="display:none;">
+      <div id="rm1" class="rm-item"><span class="rm-idx">01</span>GitHub 是什么 &amp; 为什么必学</div>
+      <div id="rm2" class="rm-item"><span class="rm-idx">02</span>5 分钟搞定账号与工具</div>
+      <div id="rm3" class="rm-item"><span class="rm-idx">03</span>仓库 / 提交 / 分支 核心概念</div>
+      <div id="rm4" class="rm-item"><span class="rm-idx">04</span>创建人生第一个项目</div>
+            <div id="rm5" class="rm-item"><span class="rm-idx">05</span>高效挖掘高赞开源项目</div>
+    </div>
+    <div id="oops_note" class="oops-note">
+      <span>口误：</span><span class="strike-six">六</span><span style="color:#dc2626;font-size:25px;">五</span><span>件事</span>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#18181b" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+    </div>
+  </div>
+
+  <!-- ACT 2 LEFT: 5 MIN SETUP (9.7s - 13.7s) -->
+  <div id="b3" class="board">
+    <div class="mac-bar">
+      <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+      <div class="mac-title">Setup Wizard — 准备工作</div>
+    </div>
+    <div class="top-row">
+      <div class="num-badge green">02</div>
+      <div class="h2">极速完成环境配置</div>
+    </div>
+    <div class="prog-track"><div id="prog_fill" class="prog-fill"></div></div>
+    <div id="chk1" class="check-row">
+      <div class="chk-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+      注册 GitHub 账号
+    </div>
+    <div id="chk2" class="check-row">
+      <div class="chk-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+      安装必备本地工具
+    </div>
+    <div id="gold_5m" class="gold-banner">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="#fde047"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      5 分钟内全部搞定
+    </div>
+  </div>
+
+  <!-- ACT 4 LEFT: CREATE FIRST PROJECT (20.3s - 23.4s) -->
+  <div id="b5" class="board">
+    <div class="mac-bar">
+      <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+      <div class="mac-title">GitHub — Create a new repository</div>
+    </div>
+    <div class="top-row">
+      <div class="num-badge">04</div>
+      <div class="h2">创建人生第一个项目</div>
+    </div>
+    <div id="url_txt" class="url-bar">github.com/new</div>
+    <div class="field-box">
+      <div class="field-lbl">Repository name *</div>
+      <div id="repo_input" class="field-val">my-first-project</div>
+    </div>
+    <div style="position:relative;">
+      <div id="create_btn" class="gh-btn">Create repository</div>
+      <div id="click_ripple" class="ripple" style="left:250px;top:16px;"></div>
+      <svg id="mouse_ptr" class="cursor-svg" style="left:410px;top:76px;" viewBox="0 0 24 24" fill="#ffffff" stroke="#0f172a" stroke-width="2">
+        <path d="M5 3l14 9-6 2-3 6z"/>
+      </svg>
+    </div>
+    <div id="create_ok" class="success-toast">✓ 项目创建成功，正式上线！</div>
+  </div>
+
+  <!-- ACT 5 LEFT: CLOSER MANIFESTO (26.5s - 31.1s) -->
+  <div id="b7" class="closer-board">
+    <div class="pill" style="background:#1e293b;color:#fde047;margin-bottom:16px;">NO EXPERIENCE NEEDED</div>
+    <div class="closer-big">全程零基础<br>跟着做就能学会</div>
+    <div id="cta_btn" class="closer-cta">
+      我们开始吧
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT WING -->
+<div class="wing wing-right">
+  <!-- ACT 2 RIGHT: WHY GITHUB (6.2s - 9.7s) -->
+  <div id="b2" class="board">
+    <div class="top-row">
+      <div class="num-badge red">01</div>
+      <div class="h2">GitHub 到底是什么？</div>
+    </div>
+    <div class="sub">为什么今天你<span class="hl-wrap">一定要学会它<span id="hl2" class="hl-bg"></span></span></div>
+    <div class="val-list">
+      <div id="v1" class="val-card">
+        <div class="val-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
+        <div><div class="val-title">全球最大开源宝库</div><div class="val-desc">亿级高质量项目全部免费开源</div></div>
+      </div>
+      <div id="v2" class="val-card">
+        <div class="val-icon" style="background:#ecfdf5;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+        <div><div class="val-title">AI 时代工具底座</div><div class="val-desc">顶流 AI Skill 与 Agent 首发阵地</div></div>
+      </div>
+      <div id="v3" class="val-card">
+        <div class="val-icon" style="background:#fef3c7;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+        <div><div class="val-title">零成本复用高手成果</div><div class="val-desc">学会搜、学会用，效率翻倍</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACT 3 RIGHT: ANIMATED GIT BRANCH TREE (13.7s - 20.3s) -->
+  <div id="b4" class="board">
+    <div class="top-row">
+      <div class="num-badge">03</div>
+      <div class="h2">三大核心概念一图懂</div>
+    </div>
+    <div class="graph-box">
+      <svg width="470" height="146" viewBox="0 0 470 146">
+        <!-- Main branch -->
+        <line id="g_main" x1="36" y1="44" x2="434" y2="44" stroke="#60a5fa" stroke-width="6" stroke-linecap="round" stroke-dasharray="400" stroke-dashoffset="400"/>
+        <!-- Feature branch curve -->
+        <path id="g_branch" d="M 150 44 C 185 44, 195 106, 235 106 L 330 106 C 365 106, 375 44, 410 44" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round" stroke-dasharray="360" stroke-dashoffset="360"/>
+        <!-- Labels -->
+        <text x="24" y="24" fill="#93c5fd" font-size="16" font-weight="800" font-family="Consolas,monospace">main</text>
+        <text id="lbl_feat" x="240" y="136" fill="#6ee7b7" font-size="16" font-weight="800" font-family="Consolas,monospace" opacity="0">feature-branch</text>
+        <!-- Commit nodes -->
+        <circle id="n1" cx="56" cy="44" r="12" fill="#2563eb" stroke="#ffffff" stroke-width="4" opacity="0"/>
+        <circle id="n2" cx="150" cy="44" r="12" fill="#2563eb" stroke="#ffffff" stroke-width="4" opacity="0"/>
+        <circle id="n3" cx="282" cy="106" r="12" fill="#10b981" stroke="#ffffff" stroke-width="4" opacity="0"/>
+        <circle id="n4" cx="410" cy="44" r="13" fill="#fde047" stroke="#ffffff" stroke-width="4" opacity="0"/>
+      </svg>
+    </div>
+    <div id="c_repo" class="concept-card">
+      <div class="c-head" style="display:flex;align-items:center;gap:10px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.6"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>仓库 (Repository)</div>
+      <div class="c-sub">存放整个项目的云端文件夹</div>
+    </div>
+    <div id="c_commit" class="concept-card">
+      <div class="c-head" style="display:flex;align-items:center;gap:10px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.6"><circle cx="12" cy="12" r="4"/><line x1="1.05" y1="12" x2="7" y2="12"/><line x1="17.01" y1="12" x2="22.96" y2="12"/></svg>提交 (Commit)</div>
+      <div class="c-sub">像游戏存档一样记录每次修改</div>
+    </div>
+    <div id="c_branch" class="concept-card">
+      <div class="c-head" style="display:flex;align-items:center;gap:10px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.6"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>分支 (Branch)</div>
+      <div class="c-sub">平行开发试验，互不干扰主线</div>
+    </div>
+  </div>
+
+  <!-- ACT 4 RIGHT: SEARCH GOOD REPOS (23.35s - 26.45s) -->
+  <div id="b6" class="board">
+    <div class="top-row">
+      <div class="num-badge amber">05</div>
+      <div class="h2">快速搜索高赞好项目</div>
+    </div>
+    <div id="search_bar" class="url-bar" style="border-color:#0f172a;display:flex;align-items:center;gap:12px;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span id="search_txt">stars:&gt;10000</span>
+    </div>
+    <div id="repo1" class="repo-card">
+      <div class="repo-top">
+        <div class="repo-name">browser-use / video-use</div>
+        <div class="star-pill">★ 32.1k</div>
+      </div>
+      <div class="val-desc">AI Agent 自动化视频剪辑标杆项目</div>
+    </div>
+    <div id="repo2" class="repo-card">
+      <div class="repo-top">
+        <div class="repo-name">awesome-ai-tools</div>
+        <div class="star-pill">★ 85.4k</div>
+      </div>
+      <div class="val-desc">全网精选高星开源神器合集</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function clamp(v, lo=0, hi=1) { return Math.max(lo, Math.min(hi, v)); }
+function easeOutBack(t) {
+  t = clamp(t);
+  const c1 = 1.45, c3 = c1 + 1;
+  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+}
+function easeOutCubic(t) { t = clamp(t); return 1 - Math.pow(1 - t, 3); }
+
+function showBoard(id, t, start, end, tilt=0) {
+  const el = document.getElementById(id);
+  if (t < start || t > end) {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(40px) scale(0.92)';
+    return -1;
+  }
+  const local = t - start;
+  const dur = end - start;
+  const inP = easeOutBack(local / 0.36);
+  const outP = local > dur - 0.24 ? clamp((end - t) / 0.24) : 1;
+  const op = clamp(local / 0.18) * outP;
+  const ty = (1 - inP) * 38 + (1 - outP) * -22;
+  const sc = 0.92 + 0.08 * inP;
+  el.style.opacity = op.toFixed(3);
+  el.style.transform = `translateY(${ty.toFixed(1)}px) scale(${sc.toFixed(4)}) rotate(${tilt}deg)`;
+  return local;
+}
+
+function popItem(id, local, at) {
+  const el = document.getElementById(id);
+  if (local < at) {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(18px)';
+    return;
+  }
+  const p = easeOutCubic((local - at) / 0.28);
+  el.style.opacity = p.toFixed(3);
+  el.style.transform = `translateY(${((1 - p) * 18).toFixed(1)}px)`;
+}
+
+function scrimAlpha(t, ranges) {
+  let a = 0;
+  for (const [s, e] of ranges) {
+    if (t >= s && t <= e) {
+      const fadeIn = clamp((t - s) / 0.32);
+      const fadeOut = clamp((e - t) / 0.28);
+      a = Math.max(a, Math.min(fadeIn, fadeOut));
+    }
+  }
+  return a;
+}
+
+window.setTime = function(t) {
+  // Top Chapter Progress Bar & Pill
+  document.getElementById('top_prog').style.width = (clamp(t / 31.08) * 100).toFixed(2) + '%';
+  const ch = t < 6.20 ? 'INTRO · 零基础路线图'
+           : t < 9.75 ? '01 / 05 · 为什么必学 GitHub'
+           : t < 13.75 ? '02 / 05 · 5 分钟环境准备'
+           : t < 20.30 ? '03 / 05 · 仓库 / 提交 / 分支'
+           : t < 23.35 ? '04 / 05 · 创建第一个项目'
+           : t < 26.50 ? '05 / 05 · 搜索高赞好项目'
+           : 'READY · 我们开始吧';
+  document.getElementById('chap_txt').textContent = ch;
+
+  // Playful 6->5 sticky note (4.55s - 6.20s)
+  const oops = document.getElementById('oops_note');
+  if (t >= 4.55 && t <= 6.20) {
+    const op = easeOutBack((t - 4.55) / 0.30);
+    oops.style.opacity = clamp((t - 4.55) / 0.14).toFixed(3);
+    oops.style.transform = 'rotate(3.5deg) scale(' + (0.75 + 0.25 * op).toFixed(3) + ')';
+  } else {
+    oops.style.opacity = '0';
+  }
+
+  // Smooth tail transition wipe (30.75s - 31.08s)
+  document.getElementById('tail_wipe').style.opacity = t >= 30.75 ? easeOutCubic((t - 30.75) / 0.32).toFixed(3) : '0';
+  document.getElementById('scrim_l').style.opacity = scrimAlpha(t, [[0.10, 6.20], [9.70, 13.75], [20.25, 23.40], [26.45, 31.10]]).toFixed(3);
+  document.getElementById('scrim_r').style.opacity = scrimAlpha(t, [[6.15, 9.75], [13.70, 20.30], [23.30, 26.45]]).toFixed(3);
+  // ACT 1: Hero Roadmap (0.15 - 6.20)
+  const l1 = showBoard('b1', t, 0.15, 6.20, -0.65);
+  if (l1 >= 0) {
+    document.getElementById('hl1').style.width = (easeOutCubic((l1 - 0.35) / 0.45) * 100).toFixed(1) + '%';
+    const rmWrap = document.getElementById('rm_wrap');
+    if (l1 >= 3.35) {
+      rmWrap.style.display = 'flex';
+      popItem('rm1', l1, 3.40);
+      popItem('rm2', l1, 3.65);
+      popItem('rm3', l1, 3.90);
+      popItem('rm4', l1, 4.15);
+      popItem('rm5', l1, 4.40);
+    } else {
+      rmWrap.style.display = 'none';
+    }
+  }
+
+  // ACT 2 RIGHT: Why GitHub (6.20 - 9.75)
+  const l2 = showBoard('b2', t, 6.20, 9.75, 0.65);
+  if (l2 >= 0) {
+    document.getElementById('hl2').style.width = (easeOutCubic((l2 - 0.30) / 0.40) * 100).toFixed(1) + '%';
+    popItem('v1', l2, 0.35);
+    popItem('v2', l2, 0.95);
+    popItem('v3', l2, 1.55);
+  }
+
+  // ACT 2 LEFT: 5 Min Setup (9.75 - 13.75)
+  const l3 = showBoard('b3', t, 9.75, 13.75, -0.65);
+  if (l3 >= 0) {
+    const prog = easeOutCubic((l3 - 0.25) / 1.45) * 100;
+    document.getElementById('prog_fill').style.width = prog.toFixed(1) + '%';
+    popItem('chk1', l3, 0.35);
+    popItem('chk2', l3, 0.95);
+    popItem('gold_5m', l3, 1.65);
+  }
+
+  // ACT 3 RIGHT: Animated Git Branch Tree (13.75 - 20.30)
+  const l4 = showBoard('b4', t, 13.75, 20.30, 0.65);
+  if (l4 >= 0) {
+    document.getElementById('g_main').style.strokeDashoffset = (400 * (1 - easeOutCubic((l4 - 0.20) / 0.85))).toFixed(1);
+    document.getElementById('g_branch').style.strokeDashoffset = (360 * (1 - easeOutCubic((l4 - 1.30) / 1.10))).toFixed(1);
+    document.getElementById('lbl_feat').style.opacity = easeOutCubic((l4 - 1.80) / 0.35).toFixed(3);
+    document.getElementById('n1').style.opacity = easeOutCubic((l4 - 0.35) / 0.20).toFixed(3);
+    document.getElementById('n2').style.opacity = easeOutCubic((l4 - 0.70) / 0.20).toFixed(3);
+    document.getElementById('n3').style.opacity = easeOutCubic((l4 - 1.80) / 0.20).toFixed(3);
+    document.getElementById('n4').style.opacity = easeOutCubic((l4 - 2.35) / 0.20).toFixed(3);
+
+    // Light up each concept card in sync with speech
+    const cRepo = document.getElementById('c_repo');
+    const cCom = document.getElementById('c_commit');
+    const cBr = document.getElementById('c_branch');
+    cRepo.className = 'concept-card' + (t >= 15.2 && t < 17.5 ? ' active' : '');
+    cCom.className = 'concept-card' + (t >= 17.5 && t < 18.7 ? ' active' : '');
+    cBr.className = 'concept-card' + (t >= 18.7 ? ' active-green' : '');
+  }
+
+  // ACT 4 LEFT: Create First Project (20.30 - 23.40)
+  const l5 = showBoard('b5', t, 20.30, 23.40, -0.65);
+  if (l5 >= 0) {
+    const fullUrl = 'github.com/new';
+    const nChars = Math.max(1, Math.round(fullUrl.length * clamp((l5 - 0.15) / 0.65)));
+    document.getElementById('url_txt').textContent = fullUrl.slice(0, nChars) + (nChars < fullUrl.length ? '|' : '');
+
+    // Mouse moves to Create button & clicks at l5=1.25s
+    const mp = easeOutCubic((l5 - 0.55) / 0.65);
+    const mx = 420 - 155 * mp;
+    const my = 86 - 58 * mp;
+    document.getElementById('mouse_ptr').style.left = mx.toFixed(1) + 'px';
+    document.getElementById('mouse_ptr').style.top = my.toFixed(1) + 'px';
+
+    const rp = document.getElementById('click_ripple');
+    if (l5 >= 1.20 && l5 <= 1.75) {
+      const k = (l5 - 1.20) / 0.55;
+      rp.style.opacity = (1 - k).toFixed(3);
+      rp.style.transform = `scale(${(0.6 + k * 2.2).toFixed(2)})`;
+    } else {
+      rp.style.opacity = '0';
+    }
+    popItem('create_ok', l5, 1.35);
+  }
+
+  // ACT 4 RIGHT: Search Good Repos (23.35 - 26.45)
+  const l6 = showBoard('b6', t, 23.35, 26.45, 0.65);
+  if (l6 >= 0) {
+    const q = 'stars:>10000 language:python';
+    const nq = Math.max(1, Math.round(q.length * clamp((l6 - 0.15) / 0.75)));
+    document.getElementById('search_txt').textContent = q.slice(0, nq);
+    popItem('repo1', l6, 0.70);
+    popItem('repo2', l6, 1.15);
+  }
+
+  // ACT 5 LEFT: Closer Manifesto (26.50 - 31.10)
+  const l7 = showBoard('b7', t, 26.50, 31.10, -0.5);
+  if (l7 >= 0) {
+    popItem('cta_btn', l7, 0.90);
+  }
+};
+window.setTime(0);
+</script>
+</body>
+</html>
