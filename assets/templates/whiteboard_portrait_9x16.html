@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: transparent;
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .prog-wrap { position: absolute; top: 0; left: 0; right: 0; height: 9px; background: rgba(15,23,42,0.42); z-index: 60; }
+  .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #3b82f6 0%, #10b981 55%, #facc15 100%); box-shadow: 0 0 12px rgba(250,204,21,0.55); }
+  .tick { position: absolute; top: 0; bottom: 0; width: 3px; background: rgba(255,255,255,0.72); }
+  .chap-pill {
+    position: absolute; top: 22px; left: 50%; transform: translateX(-50%);
+    background: rgba(15,23,42,0.84); color: #f8fafc;
+    border: 1.5px solid rgba(255,255,255,0.24); border-radius: 999px;
+    padding: 7px 22px; font-size: 22px; font-weight: 800;
+    display: inline-flex; align-items: center; gap: 10px; z-index: 60; white-space: nowrap;
+  }
+  .chap-dot { width: 10px; height: 10px; border-radius: 50%; background: #facc15; }
+
+  .top-scrim {
+    position: absolute; top: 0; left: 0; right: 0; height: 760px;
+    background: linear-gradient(180deg, rgba(8,12,24,0.76) 0%, rgba(8,12,24,0.52) 56%, rgba(8,12,24,0.14) 84%, rgba(8,12,24,0) 100%);
+    opacity: 0; z-index: 5;
+  }
+
+  .stage { position: absolute; top: 76px; left: 52px; width: 976px; height: 525px; z-index: 20; }
+
+  .board {
+    position: absolute; top: 0; left: 0; right: 0;
+    background-color: #fffdf8;
+    background-image: radial-gradient(#d8d0c0 1.5px, transparent 1.5px);
+    background-size: 22px 22px;
+    border: 4px solid #18181b; border-radius: 26px;
+    box-shadow: 10px 12px 0 rgba(15,23,42,0.26), 0 18px 36px rgba(15,23,42,0.18);
+    padding: 24px 28px;
+    opacity: 0; transform-origin: top center;
+  }
+
+  /* Real photo/screenshot showcase layouts */
+  .hero-split { display: flex; gap: 22px; align-items: center; }
+  .avatar-wrap {
+    width: 170px; height: 170px; border-radius: 24px; overflow: hidden;
+    border: 4px solid #18181b; box-shadow: 6px 6px 0 #18181b; flex-shrink: 0;
+    background: #e0f2fe;
+  }
+  .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mini-avatar {
+    width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
+    border: 2.5px solid #18181b; flex-shrink: 0;
+  }
+
+  .media-grid { display: flex; gap: 18px; margin-top: 14px; }
+  .media-frame {
+    flex: 1; background: #0f172a; border: 3.5px solid #18181b; border-radius: 16px;
+    overflow: hidden; box-shadow: 5px 6px 0 rgba(15,23,42,0.24); position: relative;
+  }
+  .media-frame img { width: 100%; height: 235px; object-fit: cover; object-position: top center; display: block; }
+  .media-cap {
+    background: #0f172a; color: #f8fafc; font-size: 20px; font-weight: 800;
+    padding: 8px 14px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .play-badge {
+    position: absolute; top: 12px; left: 12px;
+    background: rgba(220,38,38,0.92); color: #fff; font-size: 16px; font-weight: 900;
+    padding: 4px 12px; border-radius: 8px; letter-spacing: 0.04em;
+  }
+  .gh-badge {
+    position: absolute; top: 12px; left: 12px;
+    background: rgba(15,23,42,0.90); color: #fde047; font-size: 16px; font-weight: 900;
+    padding: 4px 12px; border-radius: 8px;
+  }
+
+  .banner-img {
+    width: 100%; height: 220px; border-radius: 16px; overflow: hidden;
+    border: 3.5px solid #18181b; margin-top: 14px; position: relative;
+    box-shadow: 5px 6px 0 rgba(15,23,42,0.22);
+  }
+  .banner-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .banner-overlay {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(0deg, rgba(15,23,42,0.92) 0%, rgba(15,23,42,0.0) 100%);
+    padding: 16px 20px; color: #fff; font-size: 24px; font-weight: 900;
+  }
+
+  .top-row { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #0f172a; color: #fde047;
+    font-size: 21px; font-weight: 900; padding: 7px 16px; border-radius: 999px;
+  }
+  .badge {
+    width: 54px; height: 54px; border-radius: 16px; background: #2563eb; color: #fff;
+    font-size: 28px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
+    border: 3px solid #18181b; box-shadow: 4px 4px 0 #18181b; flex-shrink: 0;
+  }
+  .badge.red { background: #ef4444; }
+  .badge.green { background: #10b981; }
+  .badge.amber { background: #f59e0b; color: #18181b; }
+
+  .h1 { font-size: 44px; font-weight: 900; color: #0f172a; line-height: 1.2; }
+  .h2 { font-size: 38px; font-weight: 900; color: #0f172a; line-height: 1.22; }
+  .sub { font-size: 24px; font-weight: 700; color: #475569; margin-top: 6px; }
+  .hl-wrap { position: relative; display: inline-block; z-index: 1; padding: 0 5px; }
+  .hl-bg { position: absolute; left: 0; bottom: 4px; height: 20px; width: 0%; background: #fde047; border-radius: 5px; z-index: -1; }
+
+  .chat-box { margin-top: 14px; background: #ffffff; border: 2.5px solid #cbd5e1; border-radius: 18px; padding: 16px 20px; }
+  .chat-line { font-size: 26px; font-weight: 800; color: #1e293b; line-height: 1.4; }
+  .chat-hl { color: #2563eb; font-weight: 900; }
+  .ok-bar {
+    margin-top: 14px; background: #10b981; color: #fff; border: 3px solid #18181b;
+    border-radius: 16px; padding: 13px 20px; font-size: 27px; font-weight: 900;
+    text-align: center; box-shadow: 4px 5px 0 #18181b; opacity: 0;
+  }
+
+  .split2 { display: flex; gap: 18px; margin-top: 16px; }
+  .col-card { flex: 1; border-radius: 18px; padding: 18px 20px; border: 3px solid #18181b; background: #ffffff; opacity: 0; }
+  .col-card.bad { background: #fef2f2; border-color: #dc2626; }
+  .col-card.good { background: #ecfdf5; border-color: #10b981; box-shadow: 5px 5px 0 #10b981; }
+  .col-t { font-size: 28px; font-weight: 900; margin-bottom: 8px; }
+  .col-d { font-size: 23px; font-weight: 700; color: #334155; line-height: 1.38; }
+
+  .abc-row { display: flex; gap: 14px; margin-top: 16px; }
+  .abc-pill {
+    flex: 1; text-align: center; background: #eff6ff; border: 2.5px solid #2563eb;
+    border-radius: 14px; padding: 12px 10px; font-size: 24px; font-weight: 900; color: #1d4ed8; opacity: 0;
+  }
+
+  .meter-track { width: 100%; height: 28px; background: #e2e8f0; border: 3px solid #18181b; border-radius: 999px; overflow: hidden; margin-top: 16px; }
+  .meter-fill { height: 100%; width: 100%; background: #10b981; }
+
+  .closer {
+    background: #0f172a; color: #fff; border: 4px solid #fde047;
+    border-radius: 26px; padding: 34px 36px; text-align: center;
+    box-shadow: 10px 12px 0 rgba(250,204,21,0.35);
+  }
+  .closer-big { font-size: 62px; font-weight: 900; color: #fde047; margin-top: 14px; letter-spacing: 0.04em; }
+  .tail-wipe { position: absolute; inset: 0; background: #0b1120; opacity: 0; z-index: 90; }
+</style>
+</head>
+<body>
+<div class="prog-wrap">
+  <div id="top_prog" class="prog-fill"></div>
+  <div class="tick" style="left:18.7%;"></div>
+  <div class="tick" style="left:37.1%;"></div>
+  <div class="tick" style="left:48.3%;"></div>
+  <div class="tick" style="left:63.6%;"></div>
+  <div class="tick" style="left:74.6%;"></div>
+  <div class="tick" style="left:90.3%;"></div>
+</div>
+<div class="chap-pill"><span class="chap-dot"></span><span id="chap_txt">INTRO · xAI「土豆姐」刷屏</span></div>
+<div id="top_scrim" class="top-scrim"></div>
+<div id="tail_wipe" class="tail-wipe"></div>
+
+<div class="stage">
+  <!-- ACT 1A (0.15 - 5.75): REAL POTETO PROFILE & AVATAR -->
+  <div id="b1a" class="board">
+    <div class="hero-split">
+      <div class="avatar-wrap"><img src="real_media/poteto_avatar.jpg" alt="poteto"></div>
+      <div style="flex:1;">
+        <div class="pill" style="margin-bottom:10px;">@poteto · xAI 工程师</div>
+        <div class="h1">土豆姐 <span class="hl-wrap">全网刷屏<span id="hl1" class="hl-bg"></span></span></div>
+        <div class="sub">Lauren Tan · GitHub 26.3k 粉丝</div>
+      </div>
+    </div>
+    <div class="banner-img">
+      <img src="real_media/poteto_interview.jpg" alt="poteto xAI">
+      <div class="banner-overlay">号称「全球最会用 AI 的程序员」</div>
+    </div>
+  </div>
+
+  <!-- ACT 1B (5.75 - 17.50): REAL TALK THUMBNAIL + REAL PSTACK GITHUB REPO SCREENSHOT -->
+  <div id="b1b" class="board">
+    <div class="top-row">
+      <img class="mini-avatar" src="real_media/poteto_avatar.jpg" alt="poteto">
+      <div class="h2">演讲实录 + 开源项目 <span style="color:#2563eb;">pstack</span></div>
+    </div>
+    <div class="media-grid">
+      <div id="m_talk" class="media-frame">
+        <div class="play-badge">▶ 演讲实录</div>
+        <img src="real_media/poteto_talk.jpg" alt="poteto talk">
+        <div class="media-cap"><span>Grok Bot · Poteto Mode</span><span>YouTube</span></div>
+      </div>
+      <div id="m_repo" class="media-frame">
+        <div class="gh-badge">★ GitHub 实拍</div>
+        <img src="real_media/pstack_repo.png" alt="pstack repo">
+        <div class="media-cap"><span>poteto / plugins (pstack)</span><span>开源</span></div>
+      </div>
+    </div>
+    <div id="combo_bar" class="ok-bar" style="background:#0f172a;color:#fde047;">⚡ 核心就 5 句大白话 · 不会写代码也能直接用</div>
+  </div>
+
+  <!-- ACT 2: RULE 01 (17.50 - 34.80) -->
+  <div id="b2" class="board">
+    <div class="top-row">
+      <div class="badge">01</div>
+      <div class="h2">说完需求先别让 AI 干活</div>
+      <img class="mini-avatar" style="margin-left:auto;" src="real_media/poteto_avatar.jpg" alt="poteto">
+    </div>
+    <div class="chat-box">
+      <div class="chat-line">补一句：<span class="chat-hl">“先别动手！用你自己的话复述我的目标，把模糊和矛盾的地方先挑出来。”</span></div>
+    </div>
+    <div id="ok1" class="ok-bar">✓ 大幅省去返工与 AI 幻觉时间</div>
+  </div>
+
+  <!-- ACT 3: RULE 02 (34.80 - 45.20) -->
+  <div id="b3" class="board">
+    <div class="top-row">
+      <div class="badge green">02</div>
+      <div class="h2">想不清怎么问？把皮球踢给 AI</div>
+    </div>
+    <div class="sub">别硬憋乱说，让 AI 反过来问你最关键的 <strong style="color:#2563eb;">3–5 个问题</strong></div>
+    <div class="abc-row">
+      <div id="a1" class="abc-pill">A. 明确目标</div>
+      <div id="a2" class="abc-pill">B. 锁定边界</div>
+      <div id="a3" class="abc-pill">C. 直接做选择题 ✓</div>
+    </div>
+  </div>
+
+  <!-- ACT 4: RULE 03 (45.20 - 59.60) -->
+  <div id="b4" class="board">
+    <div class="top-row">
+      <div class="badge red">03</div>
+      <div class="h2">当 AI 的老板，千万别当保姆</div>
+    </div>
+    <div class="split2">
+      <div id="c3_bad" class="col-card bad">
+        <div class="col-t" style="color:#dc2626;">✗ 保姆式（框死 AI）</div>
+        <div class="col-d">一步步教怎么做<br>步骤写越死越受限</div>
+      </div>
+      <div id="c3_good" class="col-card good">
+        <div class="col-t" style="color:#059669;">✓ 老板式（要结果）</div>
+        <div class="col-d">只交代目标与结果<br>让 AI 想出更优解</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACT 5: RULE 04 (59.60 - 69.90) -->
+  <div id="b5" class="board">
+    <div class="top-row">
+      <div class="badge">04</div>
+      <div class="h2">别听 AI 嘴上说“搞定了”</div>
+    </div>
+    <div class="chat-box">
+      <div class="chat-line">强制要求：<span class="chat-hl">必须交出能直接核验的真实证据</span></div>
+    </div>
+    <div id="ok4" class="ok-bar" style="background:#0f172a;color:#fde047;">✓ 严禁 AI 瞎编，用证据验收</div>
+  </div>
+
+  <!-- ACT 6: RULE 05 (69.90 - 84.60) -->
+  <div id="b6" class="board">
+    <div class="top-row">
+      <div class="badge amber">05</div>
+      <div class="h2">反常识：定期清理旧提示词</div>
+      <img class="mini-avatar" style="margin-left:auto;" src="real_media/poteto_avatar.jpg" alt="poteto">
+    </div>
+    <div class="sub">规则补丁越打越长 → AI 注意力被严重分散</div>
+    <div class="meter-track"><div id="att_bar" class="meter-fill"></div></div>
+    <div id="ok5" class="ok-bar" style="background:#dc2626;">⚠ 补丁太长 = AI 越用越蠢！</div>
+  </div>
+
+  <!-- ACT 7: CLOSER (84.60 - 93.67) -->
+  <div id="b7" class="board closer">
+    <div class="pill" style="background:#1e293b;color:#f8fafc;">每天消耗 10 亿 Token 实测</div>
+    <div class="sub" style="color:#cbd5e1;margin-top:14px;">真正把 AI 用出杠杆的核心只有一件事</div>
+    <div id="closer_big" class="closer-big">把事情说清楚</div>
+  </div>
+</div>
+
+<script>
+function clamp(v, lo=0, hi=1) { return Math.max(lo, Math.min(hi, v)); }
+function easeOutBack(t) { t = clamp(t); const c1 = 1.45, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
+function easeOutCubic(t) { t = clamp(t); return 1 - Math.pow(1 - t, 3); }
+
+function showBoard(id, t, start, end, tilt=0) {
+  const el = document.getElementById(id);
+  if (t < start || t > end) {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(-36px) scale(0.92)';
+    return -1;
+  }
+  const local = t - start, dur = end - start;
+  const inP = easeOutBack(local / 0.34);
+  const outP = local > dur - 0.24 ? clamp((end - t) / 0.24) : 1;
+  const op = clamp(local / 0.16) * outP;
+  const ty = (1 - inP) * -32 + (1 - outP) * -20;
+  const sc = 0.92 + 0.08 * inP;
+  el.style.opacity = op.toFixed(3);
+  el.style.transform = 'translateY(' + ty.toFixed(1) + 'px) scale(' + sc.toFixed(4) + ') rotate(' + tilt + 'deg)';
+  return local;
+}
+
+function pop(id, local, at) {
+  const el = document.getElementById(id);
+  if (local < at) { el.style.opacity = '0'; el.style.transform = 'translateY(16px)'; return; }
+  const p = easeOutCubic((local - at) / 0.28);
+  el.style.opacity = p.toFixed(3);
+  el.style.transform = 'translateY(' + ((1 - p) * 16).toFixed(1) + 'px)';
+}
+
+window.setTime = function(t) {
+  document.getElementById('top_prog').style.width = (clamp(t / 93.67) * 100).toFixed(2) + '%';
+  document.getElementById('top_scrim').style.opacity = clamp(t / 0.35).toFixed(3);
+  const ch = t < 5.75  ? 'INTRO · xAI 程序员「土豆姐」刷屏'
+           : t < 17.50 ? 'SOURCE · 演讲实录 & 开源项目 pstack'
+           : t < 34.80 ? '01 / 05 · 先别干活，逼 AI 复述'
+           : t < 45.20 ? '02 / 05 · 把皮球踢给 AI 反问你'
+           : t < 59.60 ? '03 / 05 · 当老板，不当保姆'
+           : t < 69.90 ? '04 / 05 · 交出可核验证据'
+           : t < 84.60 ? '05 / 05 · 定期清理规则补丁'
+           : 'SUMMARY · 把事情说清楚';
+  document.getElementById('chap_txt').textContent = ch;
+
+  const l1a = showBoard('b1a', t, 0.15, 5.75, -0.5);
+  if (l1a >= 0) {
+    document.getElementById('hl1').style.width = (easeOutCubic((l1a - 0.35) / 0.45) * 100).toFixed(1) + '%';
+  }
+
+  const l1b = showBoard('b1b', t, 5.75, 17.50, 0.4);
+  if (l1b >= 0) {
+    pop('m_talk', l1b, 0.15);
+    pop('m_repo', l1b, 0.90);
+    pop('combo_bar', l1b, 6.20);
+  }
+
+  const l2 = showBoard('b2', t, 17.50, 34.80, -0.5);
+  if (l2 >= 0) { pop('ok1', l2, 13.5); }
+
+  const l3 = showBoard('b3', t, 34.80, 45.20, 0.5);
+  if (l3 >= 0) { pop('a1', l3, 5.2); pop('a2', l3, 6.2); pop('a3', l3, 7.6); }
+
+  const l4 = showBoard('b4', t, 45.20, 59.60, -0.5);
+  if (l4 >= 0) { pop('c3_bad', l4, 4.5); pop('c3_good', l4, 1.5); }
+
+  const l5 = showBoard('b5', t, 59.60, 69.90, 0.5);
+  if (l5 >= 0) { pop('ok4', l5, 4.8); }
+
+  const l6 = showBoard('b6', t, 69.90, 84.60, -0.5);
+  if (l6 >= 0) {
+    const drop = easeOutCubic((l6 - 7.5) / 4.2);
+    const pct = 100 - 75 * drop;
+    const bar = document.getElementById('att_bar');
+    bar.style.width = pct.toFixed(1) + '%';
+    bar.style.background = pct < 50 ? '#ef4444' : pct < 75 ? '#f59e0b' : '#10b981';
+    pop('ok5', l6, 11.5);
+  }
+
+  const l7 = showBoard('b7', t, 84.60, 93.67, 0);
+  if (l7 >= 0) { pop('closer_big', l7, 5.8); }
+
+  document.getElementById('tail_wipe').style.opacity = t >= 93.30 ? easeOutCubic((t - 93.30) / 0.35).toFixed(3) : '0';
+};
+window.setTime(0);
+</script>
+</body>
+</html>

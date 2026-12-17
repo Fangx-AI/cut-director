@@ -1,33 +1,35 @@
 ---
-name: fangxin-cut
-description: 方鑫的口播与录屏剪辑 Skill（原 CutDirector）。用于把一次连录拆成多条口播、选重录、剪口误、校字幕、精剪录屏、画中画、焦点标注、配乐与动效、审片返修、选帧和封面大字对照。Use for video editing, splitting a recording into separate clips, selecting takes, captions, screen tutorials, B-roll, motion graphics, edit review and cover design.
+name: whiteboard-viz
+description: 口播炫酷白板与真实素材动效成片 Skill：支持 16:9 横屏（4:6 动态让位 + 60fps 丝滑缓推 + 左右侧翼暗幕）与 9:16 竖屏（头顶安全区白板 + 顶部暗幕 + 高对比底条字幕），自动抓取人物真实头像/GitHub 仓库截图/演讲封面嵌入暖象牙白板，Chrome HTML/SVG 矢量渲染 + 广播人声 + Sidechain 自动闪避底乐 + 真实 Foley 音效 + 拼图质检。Use when the user wants whiteboard motion graphics, real-media visual cards, YouTube/Douyin talking-head polish, or clean talking-head editing with subtitles.
 ---
 
-# Fangxin Cut Skill
+# Whiteboard Viz（白板视觉 + 真实素材口播成片）
 
-口播项目先查当前项目的 `edit-notes.md`。封面偏好先查 `~/.fangxin-cut/cover-notes.md`，没有再读旧路径 `~/.cut-director/cover-notes.md`。只采用与作者和任务相符的确认项。个人反馈与素材仅留本机。
+只做一件事并做到极致：**把原始口播变成带「真实素材 + 暖象牙矢量白板 + 镜头呼吸感 + 广播级混音 + 安全区精校字幕」的爆款成片**。
 
-先说清这段要让观众看见、听懂或感受到什么。用素材中的一个时刻作为依据。能直接做的就做，别让用户填写制作表。
+## 核心铁律（Hard Rules）
 
-## 先选任务
+1. **原片只读**：绝不修改原视频，所有中间产物写入 `<视频目录>/cut_director_work/`。
+2. **真实素材优先（Real-Media First）**：只要口播提到真实人物、开源项目、工具网站、演讲视频或新闻事件，**必须优先抓取真实图片嵌入白板**（GitHub 头像/主页、Chrome 实时网页截图、演讲封面缩略图），绝不全部用纯文字硬画。
+3. **绝对不挡人脸**：
+   - **16:9 横屏**：人物 4:6 动态让位（出左白板人物右移、出右白板人物左移），白板占侧翼 55%–68% 高度，配平滑侧翼暗幕（Side Scrim）压暗背景杂物。
+   - **9:16 竖屏**：白板严格落在头顶上方 `0%–31%` 安全区，配顶部向下暗幕；字幕落在 `bottom=0.77`（下巴下方、抖音/小红书按钮区上方），浅色衣服用 `box` 半透明深底白字。
+4. **真浏览器矢量渲染**：统一用 `scripts/render_chrome_overlay.py`（本机 Chrome + Playwright `omit_background=True`）输出透明 RGBA MOV，自带暖象牙纸感（`#FFFDF8`）、微点阵纹理、`±0.5°` 手绘倾角、弹簧缓动与顶部章节进度条。
+5. **拒绝廉价合成音**：严禁使用单频正弦波合成滴滴声；音效只使用真实录音棚 Foley 素材（优先复用同仓喂鱼 `skills/behind-word-viz/assets/sfx/` 的 26 个真实音效），搭配 `scripts/gen_lofi_bed.py` 温暖底乐与 FFmpeg `sidechaincompress` 侧链自动闪避。
+6. **字幕永远压最顶层**：单次编码中白板叠加完成后再烧录精校字幕；彩色白板出镜时字幕保持克制（`standard` 或 `box`），不与白板抢焦点。
+7. **三级质检如实汇报**：明确区分 `numerical`、`visual_frame`（必须查看 Contact Sheet / 6 幕成片拼图）与 `human_listening (UNVERIFIED)`。
 
-- **一次连录了多条**。按[连录分条](references/batch.md)先划分内容边界，再在每条内选重录。整批共用一次转写。每条独立核对开头、字幕、封面和导出文件。
+## 标准 6 步流水线
 
-- **封面、封面大字或同图改稿**。先读[封面选帧、文案与复用](references/cover-copy.md)。检查陌生观众只看一秒能否说出主题和观看价值。保留原稿，在本机用[双稿封面编辑器](assets/cover-compare.html)对照同一原帧上的两版大字。选中后导出 JPG，可编辑副本含原图，留在本机。只改封面时跳过视频剪辑，成片含封面时核对标题、首屏与正片。
-- **剪干净、剪口播、只配字幕**。默认自然节奏，按[清剪](references/cut.md)和[字幕](references/subtitles.md)执行。只配字幕不剪画面，只清剪且不要字幕就跳过字幕。没有额外要求时保留原声原画。要美化或强调时再用[六套字幕样式](references/subtitle-styles.md)。
-- **精剪、导演版、做成片、配画面**。先读[导演判断与声音](references/directing.md)。口播先完成清剪，其他素材按镜头和主声轨组织。逐段决定保留、补充或切走。需要特效再查[效果库](references/effects.md)，不按固定间隔插入。
-- **YouTube 级口播白板动效与一站式精剪**。读[白板与 MG 动效规范](references/whiteboard-motion.md)和[数据契约](references/schemas.md)，复用[暖象牙白板模板](assets/whiteboard-template/whiteboard_editorial.html)，配合 `scripts/transcribe.py`（原生 `whisper-cli` + `takes_packed.md`）、`scripts/analyze_audio.py`（10ms 底噪贴靠）、`scripts/render_chrome_overlay.py`（Chrome RGBA 矢量渲染）、`scripts/gen_lofi_bed.py`（Lo-Fi 底乐）、`scripts/subtitle_pipeline.py`（横竖屏自适应与校对后重对齐）、`scripts/render.py`（4:6 人物让位缓推 + Sidechain 闪避 + Foley 音效 + FCPXML）与 `scripts/qa_check.py`（数值 + Contact Sheet 拼图质检）。
-- **照参考学、做一个特效**。先找参考里的触发动作、视线落点、稳定阅读时间和退出方式。按[效果库](references/effects.md)选接近的做法，用自己的素材试最短完整一拍。只要单镜就保留前后剪辑。
-- **审片、改一处、记住这种剪法**。按[审片和案例](references/review.md)定位成片时间、回查源素材、局部修改、比较版本。只分析就给判断和证据，不动工程。
+1. **探针与转写**：运行 `scripts/analyze_audio.py` 获取分辨率/横竖屏/VFR/HDR/静音区间，抽取 `ref_frame.jpg` 看清人物头顶与两侧留白；运行 `scripts/transcribe.py --engine whisper-cpp`（优先 `large-v3-turbo`）缓存 `transcript.json` 与 `takes_packed.md`。
+2. **语义精剪与声学贴靠**：按 `takes_packed.md` 去掉长停顿、口误、重录，生成并贴靠 `edl.json`。
+3. **真实素材采集**：按口播内容抓取真实头像、GitHub/产品网页实拍截图、演讲视频封面存入 `cut_director_work/real_media/` 并逐张核验清晰度。
+4. **白板 HTML/SVG 与 6 帧预审**：基于 [assets/templates/whiteboard_landscape_16x9.html](assets/templates/whiteboard_landscape_16x9.html)（横屏）或 [assets/templates/whiteboard_portrait_9x16.html](assets/templates/whiteboard_portrait_9x16.html)（竖屏）生成专属白板 HTML，先抽 3–6 帧叠加在 `ref_frame.jpg` 上肉眼确认**零挡脸、字号清晰、真图无裁切**，再运行 `scripts/render_chrome_overlay.py` 渲染透明层。
+5. **精校字幕与声音准备**：校对所有同音错字与专有名词写入 `subtitles.json`，用 `scripts/subtitle_pipeline.py` 生成零超宽告警的 `master.srt` + `styled.ass`；用 `scripts/gen_lofi_bed.py` 生成底乐并配置 `sfx_plan.json` 与 `camera_beats.json`。
+6. **单次编码合成与拼图质检**：运行 `scripts/render.py`（`--camera-beats` + `--grade neutral_punch` + `--voice-polish` + `--bgm` + `--sfx-plan` + `--loudnorm -14` + `--fcpxml`），再运行 `scripts/qa_check.py` 核验数值与 6 幕成片拼图后交付。
 
-## 执行
+## 参考文档
 
-1. 查本地素材和已有工程，确认分辨率、同步、授权及交付目标。保护原片和用户改过的轨道。外发、上传、付费生成或公开案例须有相应授权。
-2. 有口播先收集人名和产品热词，取逐字时间，剪辑、字幕和重音共用同份转写。没有逐字时间就只处理有把握的静音，说明语气词、口误、重录及逐字字幕未处理。不确定就留。纯画面按动作定位。
-3. 先定声音和内容，再定画面。只在字间下刀，尽量靠静音，接缝做 20–30 毫秒淡入淡出。原话、顺序含义和限定条件必须保真。图解与引语分开，模拟画面注明性质。
-4. 有工程沿用原编辑器。需要本地预演或重算时间，按[执行手册](references/execution.md)使用 [director.py](scripts/director.py) 和[可运行样例](examples/director.json)。没有渲染条件就明确交付物是剪辑表或工程。最终尽量从原素材一次合成，字幕最后叠。
-5. 执行相应文档的自检及[成片验收](references/review.md)。区分程序检查、看过的帧、听过的接缝和未验证项。工具成功退出不能证明内容正确。
-
-## 交付
-
-给成片或实际产物路径、时长变化和最多三处值得复听的**成片时间**，优先人声接缝、意思变过的重录、名字与近音词。删除原因、原片与成片时间映射、字幕改动、特效参数和素材来源留在工程旁。只有用户要先审清单才在执行前停下来。有人要求复用时先查本项目已确认案例，再查通用方法。外部方法的溯源见[来源表](references/sources.md)。
+- 白板与视觉规范：[references/whiteboard-motion.md](references/whiteboard-motion.md)
+- 字幕校对与安全区：[references/subtitle-rules.md](references/subtitle-rules.md)
+- 数据契约：[references/schemas.md](references/schemas.md)
